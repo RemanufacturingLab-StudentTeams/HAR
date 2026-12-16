@@ -1,0 +1,34 @@
+# Zoektermen per actieklasse voor de DUPLO HAR-dataset.
+# Formaat:   label | zoekterm | aantal (optioneel, anders -n)
+# Meerdere regels met hetzelfde label komen in dezelfde klassemap terecht.
+#
+# Klassen uit de opdracht, met de bijbehorende eDIM-categorie:
+#   unscrewing           -> disconnection
+#   tool_change          -> tool change
+#   removing_component   -> removing
+#   disconnecting_cable  -> disconnection
+#   positioning_product  -> positioning
+#
+# Let op: zoekresultaten zijn ruis-gevoelig. Controleer eerst met --dry-run,
+# en bekijk de gedownloade video's voordat je ze als trainingsdata gebruikt.
+
+unscrewing          | laptop disassembly unscrewing screws close up        | 10
+unscrewing          | smartphone teardown removing screws screwdriver      | 10
+unscrewing          | electronics repair unscrewing phillips screws        | 5
+
+tool change         | ifixit teardown picking up tools                     | 5
+tool change         | electronics repair switching screwdriver bits        | 5
+
+removing component  | laptop teardown removing battery                     | 10
+removing component  | smartphone teardown remove motherboard               | 5
+removing component  | laptop remove ram ssd disassembly                    | 5
+
+disconnecting cable | disconnect ribbon cable connector laptop             | 10
+disconnecting cable | unplug flex cable connector phone repair             | 5
+
+positioning product | electronics teardown flipping device over workbench  | 5
+positioning product | laptop disassembly turn over open case               | 5
+
+# Extra klasse : openen/wrikken, komt veel voor bij teardowns
+
+prying opening      | phone repair prying open case spudger              | 10

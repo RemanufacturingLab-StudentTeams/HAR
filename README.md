@@ -8,6 +8,7 @@ Proof of concept voor het automatisch analyseren van DUPLO-disassemblyvideo's. D
 
 - `configs/` – instellingen per experiment (video, model, drempels, device)
 - `data/` – invoervideo's (niet in git; zie `data/README.md` voor de plaatsing en automatische fallback)
+- `Data-Collection/` – losstaande tool om trainingsvideo's te verzamelen (links of zoektermen naar vaste resolutie/fps, clips, unieke frames en train/val/test), met een desktop-app en terminalmenu voor Windows en Linux. Heeft eigen startscripts, een eigen `.venv` en tests (zie [Data-Collection/README.md](Data-Collection/README.md))
 - `docs/` – alle projectdocumentatie: [Opdracht.md](docs/Opdracht.md) (opdrachtomschrijving), [PLAN.md](docs/PLAN.md) (technisch plan), [Modelvergelijking.md](docs/Modelvergelijking.md) (testrapport van de modelvergelijking), [Benchmarking.md](docs/Benchmarking.md) (taakbewuste benchmarkmethodiek en temporele evaluatie), [MediaPipe_annotering.md](docs/MediaPipe_annotering.md) (handleiding voor handmatige actieannotatie), [Spraakannotatie.md](docs/Spraakannotatie.md) (spraakworkflow), [Research_Paper.md](docs/Research_Paper.md), [policy.md](docs/policy.md) en de onderzoeksartefacten in `docs/experimental/`
 - `models/` – gedownloade modelgewichten (`yolo26x.pt`, `yolo26x-seg.pt`, `yolov8x-worldv2.pt`, `hand_landmarker.task`, `sam3.1_multiplex.pt` en optioneel `sam3.pt`; niet in git, worden waar nodig automatisch gedownload)
 - `third_party/VITRA/` – optionele clone van de officiële microsoft/VITRA-repo (niet in git; zie de VITRA-sectie)

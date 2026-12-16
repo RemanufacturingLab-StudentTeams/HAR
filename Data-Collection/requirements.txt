@@ -1,0 +1,6 @@
+yt-dlp[default]
+imageio-ffmpeg
+numpy>=2.0
+Pillow
+pywebview>=5.0; sys_platform != "linux"
+pywebview[qt]>=5.0; sys_platform == "linux"
