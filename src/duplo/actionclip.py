@@ -110,7 +110,8 @@ class ActionClipNetwork(nn.Module):
         except ImportError as exc:
             raise SystemExit(
                 "Het 'clip'-pakket ontbreekt. Installeer de requirements "
-                "opnieuw met run_actionclip_test.bat --upgrade "
+                "opnieuw met scripts/run_actionclip_test.sh --upgrade (Linux) of "
+                "scripts\\run_actionclip_test.bat --upgrade (Windows) "
                 "(of pip install -r requirements.txt)."
             ) from exc
 

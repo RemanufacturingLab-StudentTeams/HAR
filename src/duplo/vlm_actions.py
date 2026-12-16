@@ -138,8 +138,8 @@ def _sanitize_internvideo25_tokenizer(model_id: str, cfg: dict):
     except ImportError as exc:
         raise SystemExit(
             "Het 'protobuf'-pakket ontbreekt; nodig om het tokenizer.model "
-            "van InternVideo2.5 te saneren. Draai run_internvideo25_test.bat "
-            "--upgrade of pip install protobuf.") from exc
+            "van InternVideo2.5 te saneren. Draai het InternVideo2.5-startscript "
+            "in scripts/ met --upgrade of pip install protobuf.") from exc
 
     target = Path(str(cfg.get(
         "internvideo25_tokenizer_dir",
@@ -492,7 +492,8 @@ class InternVideo25Classifier(_BaseVlmActionClassifier):
                 and os.environ.get("DUPLO_INTERNVIDEO25_ISOLATED") != "1"):
             raise SystemExit(
                 "InternVideo2.5 vereist de transformers 4.47-runtime; start "
-                "deze stap via run_internvideo25_test.bat of "
+                "deze stap via scripts/run_internvideo25_test.sh (Linux) of "
+                "scripts\\run_internvideo25_test.bat (Windows), of via "
                 "src/run_action_test.py (die isoleren automatisch).")
 
         self._configure(cfg, device, "internvideo25", "internvideo25",

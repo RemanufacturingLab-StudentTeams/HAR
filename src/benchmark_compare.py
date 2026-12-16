@@ -610,7 +610,7 @@ def render_report(name: str, models: list[str], videos: list[Path],
         "* De gemiddelde tabel middelt numerieke metrics over de geslaagde",
         "  video's; aantallen clips/detecties zijn dus gemiddelden per video.",
         "* Confidence en snelheid zijn niet tussen modelfamilies te",
-        "  vergelijken zonder de kanttekeningen in `Documentation/Benchmarking.md`.",
+        "  vergelijken zonder de kanttekeningen in `docs/Benchmarking.md`.",
         "",
     ])
     return "\n".join(parts)

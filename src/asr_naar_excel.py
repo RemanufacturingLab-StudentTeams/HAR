@@ -11,8 +11,9 @@ Leest alle csv-bestanden uit een resultatenmap (bijv. outputs/opname_3min) en ma
   - Toegevoegde waarde  score en tijdwinst, rekent zelf uit na invullen
 
 Gebruik (vanuit de projectmap):
-    run_asr_excel.bat outputs\\opname_3min
-    run_asr_excel.bat outputs\\opname_3min --vanaf 88     (alleen acties na 1:28)
+    scripts/run_asr_excel.sh outputs/opname_3min          (Linux)
+    scripts\\run_asr_excel.bat outputs\\opname_3min      (Windows)
+    scripts/run_asr_excel.sh outputs/opname_3min --vanaf 88  (alleen acties na 1:28)
 """
 import argparse
 import csv
@@ -234,7 +235,8 @@ def main():
 
     actie_bestanden = sorted(map_.glob("*_actions.csv"))
     if not actie_bestanden:
-        sys.exit(f"Geen *_actions.csv gevonden in {map_}. Draai eerst run_asr_test.bat.")
+        sys.exit(f"Geen *_actions.csv gevonden in {map_}. Draai eerst het "
+                 "ASR-startscript in scripts/.")
     tags = [p.name[:-len("_actions.csv")] for p in actie_bestanden]
     # combinatie eerst, daarna de losse modellen
     tags.sort(key=lambda t: (not t.startswith("combi"), t))

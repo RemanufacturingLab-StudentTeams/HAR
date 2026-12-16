@@ -1,15 +1,19 @@
 # Project DUPLO
 
-Proof of concept voor het automatisch analyseren van DUPLO-disassemblyvideo's. De scope van het project is **tool recognition** (gereedschappen herkennen en volgen) en **human action recognition** (menselijke handelingen herkennen). Het finetunen van YOLO tot een generiek disassemblymodel is te moeilijk en te tijdrovend gebleken en valt buiten dit project; in plaats daarvan gebruiken we pretrained modellen voor tooldetectie en richten we ons eigen modelleerwerk op de actieherkenning. Zie [Documentation/Opdracht.md](Documentation/Opdracht.md) en [Documentation/PLAN.md](Documentation/PLAN.md) voor het volledige kader.
+Proof of concept voor het automatisch analyseren van DUPLO-disassemblyvideo's. De scope van het project is **tool recognition** (gereedschappen herkennen en volgen) en **human action recognition** (menselijke handelingen herkennen). Het finetunen van YOLO tot een generiek disassemblymodel is te moeilijk en te tijdrovend gebleken en valt buiten dit project; in plaats daarvan gebruiken we pretrained modellen voor tooldetectie en richten we ons eigen modelleerwerk op de actieherkenning. Zie [docs/Opdracht.md](docs/Opdracht.md) en [docs/PLAN.md](docs/PLAN.md) voor het volledige kader.
+
+> **Startscripts:** alle launchers staan in `scripts/`. Gebruik op Windows `scripts\run_<naam>.bat` en op Linux/macOS `./scripts/run_<naam>.sh`. De voorbeelden hieronder gebruiken meestal het Windows-pad; het Linux-pad is identiek met `/` en `.sh`.
 
 ## Projectstructuur
 
 - `configs/` – instellingen per experiment (video, model, drempels, device)
 - `data/` – invoervideo's (niet in git; zie `data/README.md` voor de plaatsing en automatische fallback)
-- `Documentation/` – [Opdracht.md](Documentation/Opdracht.md) (opdrachtomschrijving), [PLAN.md](Documentation/PLAN.md) (technisch plan), [Modelvergelijking.md](Documentation/Modelvergelijking.md) (testrapport van de modelvergelijking), [Benchmarking.md](Documentation/Benchmarking.md) (taakbewuste benchmarkmethodiek en temporele evaluatie) en [MediaPipe_annotering.md](Documentation/MediaPipe_annotering.md) (handleiding voor handmatige actieannotatie)
+- `docs/` – alle projectdocumentatie: [Opdracht.md](docs/Opdracht.md) (opdrachtomschrijving), [PLAN.md](docs/PLAN.md) (technisch plan), [Modelvergelijking.md](docs/Modelvergelijking.md) (testrapport van de modelvergelijking), [Benchmarking.md](docs/Benchmarking.md) (taakbewuste benchmarkmethodiek en temporele evaluatie), [MediaPipe_annotering.md](docs/MediaPipe_annotering.md) (handleiding voor handmatige actieannotatie), [Spraakannotatie.md](docs/Spraakannotatie.md) (spraakworkflow), [Research_Paper.md](docs/Research_Paper.md), [policy.md](docs/policy.md) en de onderzoeksartefacten in `docs/experimental/`
 - `models/` – gedownloade modelgewichten (`yolo26x.pt`, `yolo26x-seg.pt`, `yolov8x-worldv2.pt`, `hand_landmarker.task`, `sam3.1_multiplex.pt` en optioneel `sam3.pt`; niet in git, worden waar nodig automatisch gedownload)
 - `third_party/VITRA/` – optionele clone van de officiële microsoft/VITRA-repo (niet in git; zie de VITRA-sectie)
-- `outputs/` – resultaten per video, per stap een eigen submap (`yolo/`, `handpose/`, `tracking/`, `yolo_world_tracking/`, `grounding_dino_tracking/`, `sam3_tracking/`, `sam31_tracking/`, `rfdetr/`, `rfdetr_seg/`, `grounding_dino/`, `yolo_world/`, `yolo_seg/`, `sam3/`, `sam31/`, `vitra/`, `xclip/`, `internvideo2/`, `actionclip/`, `smolvlm2/`, `internvideo25/`, `internvideo3/` en `comparison/`) met CSV's, voorbeeldframes en debug-video; `outputs/benchmarks/` bevat de rapporten van geselecteerde-modelbenchmarks
+- `outputs/` – resultaten per video, per stap een eigen submap (`yolo/`, `handpose/`, `tracking/`, `yolo_world_tracking/`, `grounding_dino_tracking/`, `sam3_tracking/`, `sam31_tracking/`, `rfdetr/`, `rfdetr_seg/`, `grounding_dino/`, `yolo_world/`, `yolo_seg/`, `sam3/`, `sam31/`, `vitra/`, `xclip/`, `internvideo2/`, `actionclip/`, `smolvlm2/`, `internvideo25/`, `internvideo3/` en `comparison/`) met CSV's, voorbeeldframes en debug-video; `outputs/benchmarks/` bevat de rapporten van geselecteerde-modelbenchmarks (niet in git)
+- `schemas/` – gedocumenteerde CSV-schema's en protocolafspraken (zie `schemas/README.md`)
+- `tests/` – automatische unittests zonder model of GPU
 - `src/duplo/` – gedeelde componenten: CLI, config, GPU-setup (`gpu.py`, incl. `to_cuda_device`), video-inlezen (`video.py`), output (`output.py`), detectie (`detection.py` met `Detector`-protocol + `create_detector`), ByteTrack-tracking (`tracking.py`), taakbewuste benchmark-samenvattingen (`benchmark.py`), CSV-schema's (`schema.py`), annotatie (`annotate.py`), VITRA-adapter (`vitra.py`, `vitra_state.py` voor HaWoR/MoGe/MANO), actieclassificatie (`actions.py` voor clip-sampling/prompts/X-CLIP/InternVideo2, `actionclip.py` voor ActionCLIP, `vlm_actions.py` voor SmolVLM2/InternVideo2.5/InternVideo3 en `action_eval.py` voor temporele metrics) en pipeline-orchestratie (`pipeline.py` met `setup_runtime/run_detection_loop`)
 - `src/run_yolo_video.py` – YOLO-pipeline (detectie, in dit project gericht op gereedschappen)
 - `src/run_handpose.py` – MediaPipe-pipeline (handlandmarks, met `handpose_summary.json` voor timing)
@@ -26,12 +30,14 @@ Proof of concept voor het automatisch analyseren van DUPLO-disassemblyvideo's. D
 - `src/run_sam31_video.py` – SAM 3.1-segmentatie via Ultralytics (open-vocabulary, `sam3.1_multiplex.pt`, vereist Hugging Face-toegang)
 - `src/compare_models.py` – taakbewust benchmarkrapport: detectiescore plus aparte tabellen voor tracking, handdetectie, VITRA en actieclassificatie (`benchmark_overview.json`, `tracking_comparison.csv`, `action_comparison.csv`)
 - `src/benchmark_compare.py` – benchmark geselecteerde modellen op één video of één model over meerdere video's, met automatische gemiddelden en rapporten
-- `src/run_asr_test.py` / `src/asr_naar_excel.py` – spraakannotatie: ingesproken commando's (Vosk + Whisper) omzetten naar een actie-annotatie met eDIM-categorie, en het resultaat naar Excel (zie [Documentation/Spraakannotatie.md](Documentation/Spraakannotatie.md))
+- `src/run_asr_test.py` / `src/asr_naar_excel.py` – spraakannotatie: ingesproken commando's (Vosk + Whisper) omzetten naar een actie-annotatie met eDIM-categorie, en het resultaat naar Excel (zie [docs/Spraakannotatie.md](docs/Spraakannotatie.md))
 - `configs/asr/` – commandolijst en vakwoorden voor de spraakannotatie
-- `requirements-asr.txt` / `run_asr_test.bat` / `run_asr_excel.bat` – eigen omgeving (`.venv-asr`) en startscripts voor de spraakannotatie
+- `requirements-asr.txt` – dependencies voor de spraakannotatie (eigen omgeving `.venv-asr`)
 - `requirements.txt` / `requirements-vitra.txt` – hoofd- en geïsoleerde VITRA-runtime-dependencies
-- `run_common.bat` – gedeelde venv + pip fast-check (hash van `requirements.txt`; `pip install` wordt overgeslagen bij ongewijzigde hash; forceer met `--upgrade`)
-- `run_yolo_test.bat` / `run_handpose_test.bat` / `run_tracking_test.bat` / `run_rfdetr_test.bat` / `run_rfdetr_seg_test.bat` / `run_grounding_dino_test.bat` / `run_yolo_world_test.bat` / `run_yolo_seg_test.bat` / `run_sam3_test.bat` / `run_sam31_test.bat` / `run_sam31_tracking_test.bat` / `run_vitra_test.bat` / `run_xclip_test.bat` / `run_internvideo2_test.bat` / `run_actionclip_test.bat` / `run_smolvlm2_test.bat` / `run_internvideo25_test.bat` / `run_internvideo3_test.bat` / `run_compare_models.bat` / `run_benchmark.bat` / `run_benchmark_suite.bat` / `run_benchmark_compare.bat` / `run_unit_tests.bat` – dunne startscripts voor Windows (roepen `run_common.bat` aan)
+- `scripts/` – startscripts voor Windows (`.bat`) en Linux/macOS (`.sh`), met `run_common.*` voor de gedeelde venv + pip fast-check (hash van `requirements.txt`; `pip install` wordt overgeslagen bij ongewijzigde hash; forceer met `--upgrade`). Zie `scripts/README.md` voor de volledige lijst.
+- `scripts/run_*_test.*` – dunne startscripts per model (YOLO, MediaPipe, tracking, RF-DETR, Grounding DINO, YOLO-World, SAM3, SAM 3.1, VITRA, X-CLIP, InternVideo2/2.5/3, ActionCLIP en SmolVLM2)
+- `scripts/run_asr_*.*` – spraakannotatie (eigen omgeving `.venv-asr`)
+- `scripts/run_benchmark*.*` / `scripts/run_compare_models.*` / `scripts/run_unit_tests.*` – benchmark- en testscripts
 
 SAM 3.1 gebruikt in `configs/baseline.yaml` een eigen `sam31_tracking`-blok:
 de lage `detection_conf`-drempel levert kandidaten voor ByteTrack, terwijl
@@ -41,36 +47,64 @@ ingesteld en wijzigen de andere trackingvarianten niet.
 
 ## Eerste YOLO-test
 
-Dubbelklik op `run_yolo_test.bat` vanuit de projectmap. Via `run_common.bat` wordt `.venv` aangemaakt als die nog niet bestaat, worden packages uit `requirements.txt` alleen (opnieuw) geïnstalleerd als de hash is gewijzigd (met `run_yolo_test.bat --upgrade` sla je de hash-check over; elke `--upgrade*`-vorm werkt en wordt daarna door `duplo/cli.py` genegeerd), worden de imports gecontroleerd en wordt daarna de YOLO-test uitgevoerd op `data/Disassembly1.mp4`.
+Dubbelklik op `scripts\run_yolo_test.bat` (Windows) of start vanuit de projectmap:
+
+```bash
+./scripts/run_yolo_test.sh
+```
+
+Via `scripts/run_common.bat` (Windows) of `scripts/run_common.sh` (Linux) wordt `.venv` aangemaakt als die nog niet bestaat, worden packages uit `requirements.txt` alleen (opnieuw) geïnstalleerd als de hash is gewijzigd (met `--upgrade` sla je de hash-check over; elke `--upgrade*`-vorm werkt en wordt daarna door `duplo/cli.py` genegeerd), worden de imports gecontroleerd en wordt daarna de YOLO-test uitgevoerd op `data/Disassembly1.mp4`.
 
 De eerste run downloadt automatisch het pretrained model `models/yolo26x.pt` als dat nog ontbreekt. De resultaten komen in `outputs/Disassembly1/yolo/`, met detections in `yolo_detections.csv`, voorbeeldframes als JPG-bestanden en een `yolo_debug.mp4` met de getekende bboxes en labels (uit te zetten met `save_yolo_video: false` in de config). Daarnaast schrijft de stap `yolo_summary.json` met de rekentijd per frame, zodat YOLO in `compare_models.py` als baseline meekan.
 
 ## Op een andere pc (portability)
 
-Een verse clone werkt zonder absolute paden of handmatige venv-setup:
+Een verse clone werkt zonder absolute paden of handmatige venv-setup.
+
+### Windows
 
 1. Installeer **Python 3.10 of nieuwer** (3.13 is getest) en **Git**; vink bij Python "Add python.exe to PATH" aan.
 2. Zet eventueel een video in `data/` (bijvoorbeeld `data/Disassembly1.mp4`). Staat er precies één mp4 in `data/`, dan gebruikt de pipeline die automatisch wanneer het ingestelde `video_path` niet bestaat.
-3. Dubbelklik op een `run_*_test.bat`-bestand. `run_common.bat` zoekt zelf naar `py`, `python` of `python3`, maakt zo nodig `models/`, `data/`, `outputs/` en een `.venv` aan, installeert alleen bij gewijzigde `requirements.txt` en controleert de imports.
+3. Dubbelklik op een `scripts\run_*_test.bat`-bestand. `scripts\run_common.bat` zoekt zelf naar `py`, `python` of `python3`, maakt zo nodig `models/`, `data/`, `outputs/` en een `.venv` aan, installeert alleen bij gewijzigde `requirements.txt` en controleert de imports.
 
-`device: "auto"` in `configs/baseline.yaml` kiest een NVIDIA-GPU als CUDA beschikbaar is en valt anders terug op CPU. Zo kan dezelfde clone op een laptop zonder GPU draaien; de zwaarste modellen (VITRA, SAM3) blijven wel praktisch GPU-werk. Een bestaande `.venv` van een andere pc of Python-versie wordt automatisch opnieuw aangemaakt. Met `run_*_test.bat --upgrade` forceer je een volledige herinstallatie. Draai `run_unit_tests.bat` voor de automatische tests zonder model of GPU.
+### Linux/macOS
+
+1. Installeer **Python 3.10 of nieuwer**, **Git** en de venv-module. Op Debian/Ubuntu:
+   ```bash
+   sudo apt install python3 python3-venv git ffmpeg
+   ```
+2. Zet eventueel een video in `data/` (dezelfde fallback als op Windows).
+3. Maak de scripts uitvoerbaar en start de test:
+   ```bash
+   chmod +x scripts/*.sh
+   ./scripts/run_yolo_test.sh
+   ```
+
+`scripts/run_common.sh` zoekt naar `python3` of `python`, maakt zo nodig `models/`, `data/`, `outputs/` en een `.venv` aan, installeert alleen bij gewijzigde `requirements.txt` en controleert de imports. Een bestaande `.venv` van Windows wordt op Linux automatisch opnieuw aangemaakt (en andersom).
+
+`device: "auto"` in `configs/baseline.yaml` kiest een NVIDIA-GPU als CUDA beschikbaar is en valt anders terug op CPU. Zo kan dezelfde clone op een laptop zonder GPU draaien; de zwaarste modellen (VITRA, SAM3) blijven wel praktisch GPU-werk. Met `--upgrade` forceer je een volledige herinstallatie. Draai `scripts/run_unit_tests.sh` (Linux) of `scripts\run_unit_tests.bat` (Windows) voor de automatische tests zonder model of GPU.
+
+> Op Linux zijn de CUDA-wheels van PyTorch niet standaard in `requirements.txt` opgenomen. Installeer voor GPU-gebruik eerst de juiste torch-build, bijvoorbeeld:
+> ```bash
+> .venv/bin/pip install -U torch torchvision --index-url https://download.pytorch.org/whl/cu130
+> ```
 
 ## Benchmarken per modeltaak
 
-Het project heeft vier modelcategorieën die apart worden gemeten: **objectdetectie/segmentatie/tracking**, **handdetectie**, **3D-handvoorspelling (VITRA)** en **actieclassificatie**. Elke summary bevat sinds benchmarkversie 2 een `task`, timing, sample-aantallen en hardware/softwaremetadata. De volledige methodiek staat in [Documentation/Benchmarking.md](Documentation/Benchmarking.md).
+Het project heeft vier modelcategorieën die apart worden gemeten: **objectdetectie/segmentatie/tracking**, **handdetectie**, **3D-handvoorspelling (VITRA)** en **actieclassificatie**. Elke summary bevat sinds benchmarkversie 2 een `task`, timing, sample-aantallen en hardware/softwaremetadata. De volledige methodiek staat in [docs/Benchmarking.md](docs/Benchmarking.md).
 
 Voor de toolrecognition zijn naast YOLO zeven alternatieven toegevoegd met dezelfde opzet (video in, CSV + voorbeeldframes + debug-video uit). Elk model schrijft in een eigen submap van `outputs/Disassembly1/` en levert naast de CSV ook een `<model>_summary.json` met frames, detections en rekentijd:
 
 | Startscript | Modelstap | Soort | Submap |
 | --- | --- | --- | --- |
-| `run_yolo_test.bat` | YOLO26x (baseline) | gesloten vocabulaire (80 COCO-klassen) | `yolo/` |
-| `run_rfdetr_test.bat` | RF-DETR Large | gesloten vocabulaire (80 COCO-klassen) | `rfdetr/` |
-| `run_grounding_dino_test.bat` | Grounding DINO base | open-vocabulary (tekstprompt) | `grounding_dino/` |
-| `run_yolo_world_test.bat` | YOLO-World v2 X | open-vocabulary (tekstprompt) | `yolo_world/` |
-| `run_yolo_seg_test.bat` | YOLO26x-seg | segmentatie | `yolo_seg/` |
-| `run_rfdetr_seg_test.bat` | RF-DETR Seg 2XLarge | segmentatie | `rfdetr_seg/` |
-| `run_sam3_test.bat` | SAM3 | segmentatie, open-vocabulary | `sam3/` |
-| `run_sam31_test.bat` | SAM 3.1 (Object Multiplex-checkpoint) | segmentatie, open-vocabulary | `sam31/` |
+| `scripts/run_yolo_test.{bat,sh}` | YOLO26x (baseline) | gesloten vocabulaire (80 COCO-klassen) | `yolo/` |
+| `scripts/run_rfdetr_test.{bat,sh}` | RF-DETR Large | gesloten vocabulaire (80 COCO-klassen) | `rfdetr/` |
+| `scripts/run_grounding_dino_test.{bat,sh}` | Grounding DINO base | open-vocabulary (tekstprompt) | `grounding_dino/` |
+| `scripts/run_yolo_world_test.{bat,sh}` | YOLO-World v2 X | open-vocabulary (tekstprompt) | `yolo_world/` |
+| `scripts/run_yolo_seg_test.{bat,sh}` | YOLO26x-seg | segmentatie | `yolo_seg/` |
+| `scripts/run_rfdetr_seg_test.{bat,sh}` | RF-DETR Seg 2XLarge | segmentatie | `rfdetr_seg/` |
+| `scripts/run_sam3_test.{bat,sh}` | SAM3 | segmentatie, open-vocabulary | `sam3/` |
+| `scripts/run_sam31_test.{bat,sh}` | SAM 3.1 (Object Multiplex-checkpoint) | segmentatie, open-vocabulary | `sam31/` |
 
 De doelgereedschappen staan als `tool_classes` in `configs/baseline.yaml` (schroevendraaier, steeksleutel, tang, snijder, hamer). De open-vocabulary modellen krijgen die lijst als tekstprompt; de andere modellen gebruiken hun eigen COCO-klassen en kunnen dus alleen gereedschappen vinden die in COCO zitten. De segmentatiestappen loggen ook `mask_area` (maskeroppervlak in pixels). VITRA en de actieclassifiers (X-CLIP, InternVideo2, ActionCLIP, SmolVLM2, InternVideo2.5 en InternVideo3) zijn geen detectiemodellen en doen daarom niet mee in deze detectie-score. VITRA staat apart in [VITRA: zero-shot handactie-voorspelling](#vitra-zero-shot-handactie-voorspelling); de classifiers staan in [Actieclassificatie](#actieclassificatie-x-clip-internvideo2-actionclip-en-generatieve-video-vlms).
 
@@ -78,20 +112,30 @@ Alle detectiestappen gebruiken hetzelfde schema (`video`, `frame`, `timestamp`, 
 
 **SAM3:** de gewichten van `facebook/sam3` staan achter een Hugging Face-toegangsaanvraag: vraag toegang aan op https://huggingface.co/facebook/sam3 en log daarna in met `hf auth login`. Op Windows is daarnaast `triton-windows` nodig (sam3 importeert `triton`; het officiële pakket heeft geen Windows-wheels) — beide packages staan in `requirements.txt`. Het pip-pakket mist het BPE-vocabulaire voor de tekstencoder; [run_sam3_video.py](src/run_sam3_video.py) haalt dat eenmalig uit de sam3-repo en zet het in `models/`.
 
-**SAM 3.1:** de gewichten van `facebook/sam3.1` (`sam3.1_multiplex.pt`, Object Multiplex-checkpoint) staan achter een Hugging Face-toegangsaanvraag: vraag toegang aan op https://huggingface.co/facebook/sam3.1 en log daarna in met `huggingface-cli login` (of `hf auth login`). Daarna downloadt Ultralytics het checkpoint automatisch bij `run_sam31_test.bat`, of zet een lokaal bestand via `sam31_model` in `configs/baseline.yaml` (standaard `models/sam3.1_multiplex.pt`, niet in git — handmatig downloaden mag ook). De test gebruikt Ultralytics `SAM3SemanticPredictor` met de `tool_classes` als tekstprompt (per-frame beeldinferentie met maskers); Object Multiplex-videotracking wordt door Ultralytics nog niet ondersteund. Voor het native videomodel (gezamenlijk multi-object tracken met gedeeld geheugen, ~7x sneller bij veel objecten) is de originele repo https://github.com/facebookresearch/sam3 nodig (Python 3.12+, CUDA 12.6+, `sam3.1_video_predictor_example.ipynb`); zie ook `RELEASE_SAM3p1.md` daar. Bij `TypeError: 'SimpleTokenizer' object is not callable` is het verkeerde `clip`-pakket geïnstalleerd: draai dan `pip uninstall clip -y` en `pip install git+https://github.com/ultralytics/CLIP.git`.
+**SAM 3.1:** de gewichten van `facebook/sam3.1` (`sam3.1_multiplex.pt`, Object Multiplex-checkpoint) staan achter een Hugging Face-toegangsaanvraag: vraag toegang aan op https://huggingface.co/facebook/sam3.1 en log daarna in met `huggingface-cli login` (of `hf auth login`). Daarna downloadt Ultralytics het checkpoint automatisch bij het SAM 3.1-startscript in `scripts/`, of zet een lokaal bestand via `sam31_model` in `configs/baseline.yaml` (standaard `models/sam3.1_multiplex.pt`, niet in git — handmatig downloaden mag ook). De test gebruikt Ultralytics `SAM3SemanticPredictor` met de `tool_classes` als tekstprompt (per-frame beeldinferentie met maskers); Object Multiplex-videotracking wordt door Ultralytics nog niet ondersteund. Voor het native videomodel (gezamenlijk multi-object tracken met gedeeld geheugen, ~7x sneller bij veel objecten) is de originele repo https://github.com/facebookresearch/sam3 nodig (Python 3.12+, CUDA 12.6+, `sam3.1_video_predictor_example.ipynb`); zie ook `RELEASE_SAM3p1.md` daar. Bij `TypeError: 'SimpleTokenizer' object is not callable` is het verkeerde `clip`-pakket geïnstalleerd: draai dan `pip uninstall clip -y` en `pip install git+https://github.com/ultralytics/CLIP.git`.
 
-De SAM 3.1-checkpoints (Object Multiplex, `sam3.1_multiplex.pt`) verbeteren volgens Meta vooral het *videomodel* (~7x sneller bij veel objecten); Ultralytics laadt hetzelfde checkpoint ook voor beeldinferentie, dus `run_sam31_test.bat` vergelijkt de actuele SAM 3.1-beelddetector met de SAM3-test (`sam3.pt`). De repositoryversie van de SAM3-code pint `numpy<2` en vraagt `pkg_resources` (`setuptools<81`); `requirements.txt` gebruikt daarom bewust de PyPI-release (`sam3==0.1.4`, werkt met numpy 2.x op Python 3.13) en niet de git-versie — gebruik voor die git-versie een aparte venv.
+De SAM 3.1-checkpoints (Object Multiplex, `sam3.1_multiplex.pt`) verbeteren volgens Meta vooral het *videomodel* (~7x sneller bij veel objecten); Ultralytics laadt hetzelfde checkpoint ook voor beeldinferentie, dus het SAM 3.1-startscript vergelijkt de actuele SAM 3.1-beelddetector met de SAM3-test (`sam3.pt`). De repositoryversie van de SAM3-code pint `numpy<2` en vraagt `pkg_resources` (`setuptools<81`); `requirements.txt` gebruikt daarom bewust de PyPI-release (`sam3==0.1.4`, werkt met numpy 2.x op Python 3.13) en niet de git-versie — gebruik voor die git-versie een aparte venv.
 
 ### Benchmarkrapport maken
 
 Draai eerst de testen die je wilt vergelijken en daarna:
 
 ```bat
-run_benchmark.bat
-run_compare_models.bat
-run_benchmark.bat --task action_classification
-run_benchmark.bat --task hand_detection
-run_benchmark_suite.bat        rem unittests + benchmarkrapport in één keer
+scripts\run_benchmark.bat
+scripts\run_compare_models.bat
+scripts\run_benchmark.bat --task action_classification
+scripts\run_benchmark.bat --task hand_detection
+scripts\run_benchmark_suite.bat        rem unittests + benchmarkrapport in één keer
+```
+
+Of op Linux/macOS:
+
+```bash
+./scripts/run_benchmark.sh
+./scripts/run_compare_models.sh
+./scripts/run_benchmark.sh --task action_classification
+./scripts/run_benchmark.sh --task hand_detection
+./scripts/run_benchmark_suite.sh        # unittests + benchmarkrapport in één keer
 ```
 
 `src/compare_models.py` leest alle run-CSV's in `outputs/Disassembly1/` en schrijft naar `comparison/`:
@@ -108,7 +152,7 @@ score = 100 x (coverage x dekking + presence x tool-frames + speed x min(1, door
 
 De gewichten (`comparison_weights`) en `comparison_target_fps` (de doorvoer die nodig is om real-time te draaien: bronfps / frame_stride) staan in `configs/baseline.yaml`.
 
-Het volledige testrapport met de resultaten van alle modellen staat in [Documentation/Modelvergelijking.md](Documentation/Modelvergelijking.md).
+Het volledige testrapport met de resultaten van alle modellen staat in [docs/Modelvergelijking.md](docs/Modelvergelijking.md).
 
 Let op de kanttekeningen in het rapport: voor objectdetectie is er geen geannoteerde ground truth, dus accuracy (precision/recall) kan niet worden gemeten; dekking en tool-frames zijn proxies en bevoordelen open-vocabulary modellen, die hun promptklassen per definitie kunnen terugvinden. Voor actieclassificatie kun je met `action_ground_truth` wél classificatie-accuracy en temporele IoU meten. Confidence is niet tussen modelfamilies te vergelijken. Gebruik de debug-video's en voorbeeldframes per stap voor het kwalitatieve oordeel.
 
@@ -118,20 +162,22 @@ Let op de kanttekeningen in het rapport: voor objectdetectie is er geen geannote
 
 ```bat
 rem Drie actiemodellen op één video
-run_benchmark_compare.bat --preset action --video data\Disassembly1.mp4
+scripts\run_benchmark_compare.bat --preset action --video data\Disassembly1.mp4
 
 rem De generatieve video-VLM's op één video
-run_benchmark_compare.bat --preset vlm --video data\Disassembly1.mp4
+scripts\run_benchmark_compare.bat --preset vlm --video data\Disassembly1.mp4
 
 rem Grounding DINO vs SAM 3.1 vs YOLO-World op één video
-run_benchmark_compare.bat --preset detection --video data\Disassembly1.mp4
+scripts\run_benchmark_compare.bat --preset detection --video data\Disassembly1.mp4
 
 rem Eén model op meerdere video's; de metrics worden gemiddeld
-run_benchmark_compare.bat --model xclip --videos data\video1.mp4 data\video2.mp4
+scripts\run_benchmark_compare.bat --model xclip --videos data\video1.mp4 data\video2.mp4
 
 rem Eigen selectie, eventueel met een glob
-run_benchmark_compare.bat --models xclip,internvideo2,actionclip --videos "data\*.mp4"
+scripts\run_benchmark_compare.bat --models xclip,internvideo2,actionclip --videos "data\*.mp4"
 ```
+
+Op Linux/macOS gebruik je `./scripts/run_benchmark_compare.sh` met dezelfde argumenten en `/` in paden, bijvoorbeeld `--video data/Disassembly1.mp4`.
 
 Beschikbare presets: `action` (ActionCLIP, InternVideo2, X-CLIP), `vlm`/`generative` (SmolVLM2, InternVideo2.5, InternVideo3), `detection`/`open_vocabulary` (Grounding DINO, SAM 3.1, YOLO-World) en `tracking`. Gebruik `--list-models` of `--list-presets` voor de volledige lijst. Met `--reuse` worden bestaande model-CSV's hergebruikt; standaard worden debug-video's en voorbeeldframes uitgeschakeld voor een schonere benchmark (`--save-videos` zet ze aan).
 
@@ -145,11 +191,11 @@ Resultaten komen in `outputs/benchmarks/<naam>/`:
 
 ## Eerste MediaPipe-test
 
-Dubbelklik op `run_handpose_test.bat` om MediaPipe handpose op dezelfde video uit te voeren. De handlandmarks komen in `outputs/Disassembly1/handpose/hand_landmarks.csv` en geannoteerde voorbeeldframes worden als JPG-bestanden opgeslagen. Daarnaast schrijft de stap een `handpose_debug.mp4` met de getekende handlandmarks (uit te zetten met `save_handpose_video: false` in de config) en een `handpose_summary.json` met timing (geen detectie-score).
+Dubbelklik op `scripts\run_handpose_test.bat` (Windows) of start `./scripts/run_handpose_test.sh` (Linux) om MediaPipe handpose op dezelfde video uit te voeren. De handlandmarks komen in `outputs/Disassembly1/handpose/hand_landmarks.csv` en geannoteerde voorbeeldframes worden als JPG-bestanden opgeslagen. Daarnaast schrijft de stap een `handpose_debug.mp4` met de getekende handlandmarks (uit te zetten met `save_handpose_video: false` in de config) en een `handpose_summary.json` met timing (geen detectie-score).
 
 ## VITRA: zero-shot handactie-voorspelling
 
-[VITRA](https://github.com/microsoft/VITRA) (Microsoft Research) is een 3B Vision-Language-Action-model dat vanuit één egocentrisch frame plus een tekstinstructie een chunk toekomstige MANO-handacties voorspelt: translatie (3), globale rotatie (3) en 45 gewrichtshoeken per hand. In dit project gebruiken we het als aanvulling op MediaPipe: `run_vitra_test.bat` voorspelt per gesampled frame de rechterhand (of beide handen) en logt de actiechunk. VITRA is geen classifier en geeft dus geen actielabel; de CSV bevat de continue voorspelling waarmee je later acties kunt analyseren of vergelijken.
+[VITRA](https://github.com/microsoft/VITRA) (Microsoft Research) is een 3B Vision-Language-Action-model dat vanuit één egocentrisch frame plus een tekstinstructie een chunk toekomstige MANO-handacties voorspelt: translatie (3), globale rotatie (3) en 45 gewrichtshoeken per hand. In dit project gebruiken we het als aanvulling op MediaPipe: het VITRA-startscript in `scripts/` voorspelt per gesampled frame de rechterhand (of beide handen) en logt de actiechunk. VITRA is geen classifier en geeft dus geen actielabel; de CSV bevat de continue voorspelling waarmee je later acties kunt analyseren of vergelijken.
 
 ### Eenmalige setup
 
@@ -158,16 +204,31 @@ VITRA's eigen `pyproject.toml` pint `torch==2.3.0`, `transformers==4.47.1` en `n
 ```bat
 git clone https://github.com/microsoft/VITRA.git third_party\VITRA
 git -C third_party\VITRA submodule update --init --recursive
-run_vitra_test.bat --upgrade
+scripts\run_vitra_test.bat --upgrade
 .venv\Scripts\pip install --no-build-isolation --no-deps chumpy@git+https://github.com/mattloper/chumpy
 ```
 
-`run_vitra_test.bat --upgrade` installeert de runtime-dependencies uit `requirements.txt`, inclusief de HaWoR/MoGe/MANO-packages (`smplx`, `yacs`, `pytorch_lightning`, `omegaconf`, `scikit-image`, `trimesh`, `utils3d`). `chumpy` staat bewust niet in `requirements.txt`, omdat het alleen met `--no-build-isolation` installeert; de losse regel hierboven doet dat eenmalig. De geneste DROID-SLAM/eigen-submodule van HaWoR is niet nodig voor handreconstructie; als die clone faalt, kun je de fout negeren.
+Op Linux/macOS:
 
-**Waarom een aparte transformers-runtime:** VITRA 0.0.1 is getraind met `transformers==4.47.1`, terwijl de hoofd-venv 5.x gebruikt voor SAM3. Een A/B-test met identieke inputs en gewichten laat zien dat de 5.x-PaliGemma 10–100× te grote acties oplevert (cognition-token-norm 96 i.p.v. 7, chunk-pad 9 m i.p.v. 0,2 m). Daarom installeert `run_vitra_test.bat` eenmalig de pins uit `requirements-vitra.txt` in `third_party/vitra_runtime` en start de VITRA-stap zichzelf opnieuw in een subprocess met die map op de `PYTHONPATH`. De hoofd-venv blijft ongemoeid. Handmatig installeren kan met:
+```bash
+git clone https://github.com/microsoft/VITRA.git third_party/VITRA
+git -C third_party/VITRA submodule update --init --recursive
+./scripts/run_vitra_test.sh --upgrade
+.venv/bin/pip install --no-build-isolation --no-deps chumpy@git+https://github.com/mattloper/chumpy
+```
+
+Het VITRA-startscript met `--upgrade` installeert de runtime-dependencies uit `requirements.txt`, inclusief de HaWoR/MoGe/MANO-packages (`smplx`, `yacs`, `pytorch_lightning`, `omegaconf`, `scikit-image`, `trimesh`, `utils3d`). `chumpy` staat bewust niet in `requirements.txt`, omdat het alleen met `--no-build-isolation` installeert; de losse regel hierboven doet dat eenmalig. De geneste DROID-SLAM/eigen-submodule van HaWoR is niet nodig voor handreconstructie; als die clone faalt, kun je de fout negeren.
+
+**Waarom een aparte transformers-runtime:** VITRA 0.0.1 is getraind met `transformers==4.47.1`, terwijl de hoofd-venv 5.x gebruikt voor SAM3. Een A/B-test met identieke inputs en gewichten laat zien dat de 5.x-PaliGemma 10–100× te grote acties oplevert (cognition-token-norm 96 i.p.v. 7, chunk-pad 9 m i.p.v. 0,2 m). Daarom installeert het VITRA-startscript eenmalig de pins uit `requirements-vitra.txt` in `third_party/vitra_runtime` en start de VITRA-stap zichzelf opnieuw in een subprocess met die map op de `PYTHONPATH`. De hoofd-venv blijft ongemoeid. Handmatig installeren kan met:
 
 ```bat
 .venv\Scripts\python.exe -m pip install --no-deps --target third_party\vitra_runtime -r requirements-vitra.txt
+```
+
+of op Linux/macOS:
+
+```bash
+.venv/bin/python -m pip install --no-deps --target third_party/vitra_runtime -r requirements-vitra.txt
 ```
 
 Daarnaast is Hugging Face-toegang nodig:
@@ -183,6 +244,8 @@ curl -L https://huggingface.co/ThunderVVV/HaWoR/resolve/main/hawor/checkpoints/h
 curl -L https://huggingface.co/spaces/rolpotamias/WiLoR/resolve/main/pretrained_models/detector.pt -o third_party\VITRA\weights\hawor\external\detector.pt
 ```
 
+Op Linux/macOS zijn dit dezelfde commando's met `/` in de paden.
+
 en **`MANO_RIGHT.pkl`**. Dat bestand valt onder de MANO-licentie van het Max Planck Instituut en kan niet automatisch worden gedownload: registreer je op https://mano.is.tue.mpg.de/, download het MANO-modelpakket (`mano_v1_2.zip`) en kopieer **alleen** `models/MANO_RIGHT.pkl` naar `third_party\VITRA\weights\mano\` (het bestand `mano_mean_params.npz` staat daar al; niet overschrijven). `MANO_LEFT.pkl` en de `MANO_UV_*`-varianten zijn niet nodig. MANO is gratis voor niet-commercieel onderzoek; voor commercieel gebruik is een aparte licentie nodig.
 
 MANO is van oorsprong een **rechtermodel**: `MANO_LEFT.pkl` is de gespiegelde kopie met dezelfde topologie en dezelfde 51-dimensionale pose-ruimte. HaWoR en VITRA spiegelen de linkerhand daarom expliciet in plaats van een tweede model te laden: `data/tools/hand_recon_core.py` flipt de x-as van vertices en wrist-joint, en `data/tools/utils_hawor.py` zet `do_flip=True` en spiegelt de globale rotatie. Daarmee kun je met alleen `MANO_RIGHT.pkl` toch **beide handen** voorspellen: zet `vitra_hands: ["left", "right"]` (VITRA's actiekop heeft per hand een eigen 51-dimensionaal masker). Alleen voor HaWoR's eigen linkerhand-renderpad (`_DATA/data_left/mano_left/`) zou je `MANO_LEFT.pkl` nodig hebben; dat pad gebruikt deze pipeline niet.
@@ -192,9 +255,17 @@ VITRA-inferentie vereist een NVIDIA-GPU met minimaal ~16 GB VRAM; `--device cpu`
 ### Draaien en resultaten
 
 ```bat
-run_vitra_test.bat
-run_vitra_test.bat --device gpu
+scripts\run_vitra_test.bat
+scripts\run_vitra_test.bat --device gpu
 .venv\Scripts\python.exe src\run_vitra_test.py --config configs\baseline.yaml
+```
+
+Op Linux/macOS:
+
+```bash
+./scripts/run_vitra_test.sh
+./scripts/run_vitra_test.sh --device gpu
+.venv/bin/python src/run_vitra_test.py --config configs/baseline.yaml
 ```
 
 Met `vitra_reconstruct_hands: true` (de standaard in `configs/baseline.yaml`) draait eerst **pass 1**: HaWoR + MoGe + MANO maken per gesampled frame een echte handstate en schrijven die naar `vitra_hand_states.npz`. Daarna draait **pass 2**: VITRA laadt het 3B-model en gebruikt de states per frame. Met `vitra_states_path` sla je pass 1 bij een volgende run over.
@@ -259,27 +330,45 @@ De VITRA-rijbouw, state-parsing, padding en checkpoint-remapping zijn los te tes
 .venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
+of op Linux/macOS:
+
+```bash
+.venv/bin/python -m unittest discover -s tests -v
+```
+
 ## Actieclassificatie: X-CLIP, InternVideo2, ActionCLIP en generatieve video-VLM's
 
 Actieclassifiers kijken niet naar losse objecten, maar classificeren een clip van meerdere frames als één actie uit `action_classes`. Alle modellen gebruiken dezelfde clipindeling en hetzelfde CSV-schema, zodat ze onderling vergelijkbaar zijn:
 
 | Startscript | Model | Soort | Submap |
 | --- | --- | --- | --- |
-| `run_xclip_test.bat` | X-CLIP (`microsoft/xclip-base-patch16-zero-shot`) | zero-shot video-text classifier | `xclip/` |
-| `run_internvideo2_test.bat` | InternVideo2-CLIP-S (`OpenGVLab/InternVideo2_CLIP_S`) | zero-shot video-text classifier | `internvideo2/` |
-| `run_actionclip_test.bat` | ActionCLIP ViT-B/32 (MMAction2-port) | Kinetics-getrainde clip-classifier | `actionclip/` |
-| `run_smolvlm2_test.bat` | SmolVLM2 (`HuggingFaceTB/SmolVLM2-2.2B-Instruct`) | generatieve video-VLM met JSON-prompt | `smolvlm2/` |
-| `run_internvideo25_test.bat` | InternVideo2.5-Chat-8B (`OpenGVLab/InternVideo2_5_Chat_8B`) | generatieve video-VLM met JSON-prompt | `internvideo25/` |
-| `run_internvideo3_test.bat` | InternVideo3-8B-Instruct (`yanziang/InternVideo3-8B-Instruct`) | generatieve video-VLM met JSON-prompt | `internvideo3/` |
+| `scripts/run_xclip_test.{bat,sh}` | X-CLIP (`microsoft/xclip-base-patch16-zero-shot`) | zero-shot video-text classifier | `xclip/` |
+| `scripts/run_internvideo2_test.{bat,sh}` | InternVideo2-CLIP-S (`OpenGVLab/InternVideo2_CLIP_S`) | zero-shot video-text classifier | `internvideo2/` |
+| `scripts/run_actionclip_test.{bat,sh}` | ActionCLIP ViT-B/32 (MMAction2-port) | Kinetics-getrainde clip-classifier | `actionclip/` |
+| `scripts/run_smolvlm2_test.{bat,sh}` | SmolVLM2 (`HuggingFaceTB/SmolVLM2-2.2B-Instruct`) | generatieve video-VLM met JSON-prompt | `smolvlm2/` |
+| `scripts/run_internvideo25_test.{bat,sh}` | InternVideo2.5-Chat-8B (`OpenGVLab/InternVideo2_5_Chat_8B`) | generatieve video-VLM met JSON-prompt | `internvideo25/` |
+| `scripts/run_internvideo3_test.{bat,sh}` | InternVideo3-8B-Instruct (`yanziang/InternVideo3-8B-Instruct`) | generatieve video-VLM met JSON-prompt | `internvideo3/` |
 
 ```bat
-run_xclip_test.bat
-run_internvideo2_test.bat
-run_actionclip_test.bat
-run_smolvlm2_test.bat
-run_internvideo25_test.bat
-run_internvideo3_test.bat
-run_xclip_test.bat --device cpu
+scripts\run_xclip_test.bat
+scripts\run_internvideo2_test.bat
+scripts\run_actionclip_test.bat
+scripts\run_smolvlm2_test.bat
+scripts\run_internvideo25_test.bat
+scripts\run_internvideo3_test.bat
+scripts\run_xclip_test.bat --device cpu
+```
+
+Of op Linux/macOS:
+
+```bash
+./scripts/run_xclip_test.sh
+./scripts/run_internvideo2_test.sh
+./scripts/run_actionclip_test.sh
+./scripts/run_smolvlm2_test.sh
+./scripts/run_internvideo25_test.sh
+./scripts/run_internvideo3_test.sh
+./scripts/run_xclip_test.sh --device cpu
 ```
 
 De modellen downloaden hun gewichten bij de eerste run automatisch naar de Hugging Face-cache (ActionCLIP naar `models/`). InternVideo2, InternVideo2.5 en InternVideo3 gebruiken `trust_remote_code`; de adapters voorzien compatibiliteitspatches voor transformers 5. InternVideo2 krijgt daarnaast een no-op `flash_attn`-shim; de 8B-modellen werken zonder flash-attn (eager attention), maar gebruiken die automatisch als hij beschikbaar is. Op Windows kun je een voorgebouwde FlashAttention-2-wheel installeren via [ussoewwin/Flash-Attention-2_for_Windows](https://huggingface.co/ussoewwin/Flash-Attention-2_for_Windows/tree/main), bijvoorbeeld voor Python 3.13, torch 2.14 en een Blackwell-GPU: `flash_attn-2.9.2.post2+cu132torch2.14.0cxx11abiTRUE.blackwell-cp313-cp313-win_amd64.whl` (installeer met `pip install --no-deps <wheel>`). InternVideo2.5 draait vanwege zijn oude remote code in de gedeelde transformers 4.47-runtime (`third_party/vitra_runtime`, dezelfde als VITRA); onder transformers 5 laadt het model wel, maar degenereren de outputlogits. Het tokenizer.model van InternVideo2.5 bevat bovendien een NUL-piece die sentencepiece 0.2 weigert; de adapter maakt daarvoor eenmalig een gesanereerde kopie in `models/internvideo25_tokenizer/`. Voor ActionCLIP zijn `clip` en het MMAction2-checkpoint nodig; een eigen lokaal bestand of URL kan via `actionclip_checkpoint`.
@@ -347,11 +436,11 @@ Daarna berekent `src/duplo/action_eval.py` per model:
 - **mIoU en R@0.5/R@0.7** – nauwkeurigheid van de voorspelde begin-/eindtijden;
 - **start/end MAE** – gemiddelde fout in seconden.
 
-Deze metrics verschijnen in de summary en in `action_comparison.csv` / `model_comparison.md`. Zonder ground truth blijven accuracy/IoU-kolommen leeg, maar `Temp. coverage` laat wel zien welk deel van de clips start/end-tijden kreeg. Confidence is niet tussen modelfamilies te vergelijken. Zie [Documentation/Benchmarking.md](Documentation/Benchmarking.md) voor de volledige definities.
+Deze metrics verschijnen in de summary en in `action_comparison.csv` / `model_comparison.md`. Zonder ground truth blijven accuracy/IoU-kolommen leeg, maar `Temp. coverage` laat wel zien welk deel van de clips start/end-tijden kreeg. Confidence is niet tussen modelfamilies te vergelijken. Zie [docs/Benchmarking.md](docs/Benchmarking.md) voor de volledige definities.
 
 ## ByteTrack-tracking
 
-Dubbelklik op `run_tracking_test.bat` om YOLO + ByteTrack op dezelfde video uit te voeren. Voor SAM 3.1 gebruik je `run_sam31_tracking_test.bat`; de overige open-vocabulary varianten zijn direct via Python te starten (`src/run_yolo_world_tracking.py`, `src/run_grounding_dino_tracking.py` en `src/run_sam3_tracking.py`). Elke detectie krijgt een unieke track-ID die tussen frames stabiel blijft, ook wanneer een object korte tijd aan het zicht onttrokken is (occlusie). De resultaten komen in `outputs/Disassembly1/tracking/` (resp. `yolo_world_tracking/`, `grounding_dino_tracking/`, `sam3_tracking/`, `sam31_tracking/`):
+Dubbelklik op `scripts\run_tracking_test.bat` (Windows) of start `./scripts/run_tracking_test.sh` (Linux) om YOLO + ByteTrack op dezelfde video uit te voeren. Voor SAM 3.1 gebruik je `scripts\run_sam31_tracking_test.bat` (Windows) of `./scripts/run_sam31_tracking_test.sh` (Linux); de overige open-vocabulary varianten zijn direct via Python te starten (`src/run_yolo_world_tracking.py`, `src/run_grounding_dino_tracking.py` en `src/run_sam3_tracking.py`). Elke detectie krijgt een unieke track-ID die tussen frames stabiel blijft, ook wanneer een object korte tijd aan het zicht onttrokken is (occlusie). De resultaten komen in `outputs/Disassembly1/tracking/` (resp. `yolo_world_tracking/`, `grounding_dino_tracking/`, `sam3_tracking/`, `sam31_tracking/`):
 
 - `tracking_history.csv` – per frame één rij per track met `track_id`, `class_id`, `class_name`, `confidence`, `bbox_x1`..`bbox_y2`, `center_x`/`center_y` (bbox en center in pixels), `velocity_x`/`velocity_y` (verplaatsing in pixels per videoframe), `track_age` (videoframes sinds het ontstaan van de track), `frames_since_detection` (videoframes sinds de laatste detectie) en `status`. `track_age` en `frames_since_detection` gebruiken dezelfde bronframe-index als `frame_number`. Rijen met status `occluded` hebben geen bbox of confidence: het object was tijdelijk niet zichtbaar, maar de track blijft bestaan om de occlusie te overbruggen. Rijen met status `tentative` zijn tracks die net gestart zijn en nog bevestigd moeten worden.
 - `tracking_debug.mp4` – debug-video met YOLO-bboxes, klassennamen, confidence, track-ID's en trajectories. Occluded tracks worden grijs weergegeven op hun voorspelde positie. De video wordt als H.264 (yuv420p) geschreven, zodat hij in VS Code, browsers en deelplatforms afspeelt; OpenCV's standaard mp4v-formaat doet dat niet.
@@ -363,23 +452,42 @@ De trackerinstellingen staan in `configs/baseline.yaml`: `track_high_thresh` (dr
 De scripts accepteren een `--device` argument met de waarden `auto`, `cpu` of `gpu`:
 
 ```bat
-run_yolo_test.bat --device gpu
-run_handpose_test.bat --device gpu
-run_tracking_test.bat --device gpu
-run_rfdetr_test.bat --device gpu
-run_rfdetr_seg_test.bat --device gpu
-run_grounding_dino_test.bat --device gpu
-run_yolo_world_test.bat --device gpu
-run_yolo_seg_test.bat --device gpu
-run_sam3_test.bat --device gpu
-run_sam31_test.bat --device gpu
-run_vitra_test.bat --device gpu
-run_xclip_test.bat --device gpu
-run_internvideo2_test.bat --device gpu
-run_actionclip_test.bat --device gpu
+scripts\run_yolo_test.bat --device gpu
+scripts\run_handpose_test.bat --device gpu
+scripts\run_tracking_test.bat --device gpu
+scripts\run_rfdetr_test.bat --device gpu
+scripts\run_rfdetr_seg_test.bat --device gpu
+scripts\run_grounding_dino_test.bat --device gpu
+scripts\run_yolo_world_test.bat --device gpu
+scripts\run_yolo_seg_test.bat --device gpu
+scripts\run_sam3_test.bat --device gpu
+scripts\run_sam31_test.bat --device gpu
+scripts\run_vitra_test.bat --device gpu
+scripts\run_xclip_test.bat --device gpu
+scripts\run_internvideo2_test.bat --device gpu
+scripts\run_actionclip_test.bat --device gpu
 ```
 
-Of direct via Python:
+Of op Linux/macOS:
+
+```bash
+./scripts/run_yolo_test.sh --device gpu
+./scripts/run_handpose_test.sh --device gpu
+./scripts/run_tracking_test.sh --device gpu
+./scripts/run_rfdetr_test.sh --device gpu
+./scripts/run_rfdetr_seg_test.sh --device gpu
+./scripts/run_grounding_dino_test.sh --device gpu
+./scripts/run_yolo_world_test.sh --device gpu
+./scripts/run_yolo_seg_test.sh --device gpu
+./scripts/run_sam3_test.sh --device gpu
+./scripts/run_sam31_test.sh --device gpu
+./scripts/run_vitra_test.sh --device gpu
+./scripts/run_xclip_test.sh --device gpu
+./scripts/run_internvideo2_test.sh --device gpu
+./scripts/run_actionclip_test.sh --device gpu
+```
+
+Of direct via Python (Windows):
 
 ```bat
 .venv\Scripts\python.exe src\run_yolo_video.py --config configs\baseline.yaml --device gpu
@@ -396,7 +504,13 @@ Of direct via Python:
 .venv\Scripts\python.exe src\run_action_test.py --config configs\baseline.yaml --model xclip --device gpu
 ```
 
-Zonder argument gebruiken de scripts de waarde van `device` in `configs\baseline.yaml` (daar staat `auto`: GPU als CUDA beschikbaar is, anders CPU; met `--device gpu` of `--device cpu` dwing je een keuze af).
+Op Linux/macOS gebruik je `.venv/bin/python` en `/` in paden, bijvoorbeeld:
+
+```bash
+.venv/bin/python src/run_yolo_video.py --config configs/baseline.yaml --device gpu
+```
+
+Zonder argument gebruiken de scripts de waarde van `device` in `configs/baseline.yaml` (daar staat `auto`: GPU als CUDA beschikbaar is, anders CPU; met `--device gpu` of `--device cpu` dwing je een keuze af).
 
 **YOLO:** bij `--device gpu` controleert het script of torch CUDA ondersteunt. Standaard volgt een foutmelding met het installatie-commando (`pip install -U torch torchvision --index-url https://download.pytorch.org/whl/cu130`); alleen met `auto_install_torch: true` in de config wordt de CUDA-build (~2 GB) automatisch geïnstalleerd. De ByteTrack-tracker draait op de CPU en heeft geen CUDA nodig; alleen de detectie gebruikt de GPU. `yolo_half` (FP16 via `quantize=16`), `yolo_fuse` en `yolo_backend: tensorrt` (opt-in `.engine`-export met fallback op `.pt`) veranderen alleen kernels, geen drempels/gewichten. `video_encoder: auto` gebruikt NVENC indien aanwezig, anders x264, anders mp4v.
 

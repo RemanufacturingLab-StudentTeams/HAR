@@ -77,10 +77,11 @@ def ensure_pinned_transformers(cfg: dict) -> None:
         raise SystemExit(
             "VITRA vereist transformers 4.47.1, maar de venv heeft een 5.x-"
             "versie.\nInstalleer de aparte runtime (eenmalig):\n"
-            "  .venv\\Scripts\\python.exe -m pip install --no-deps --target "
+            f"  {sys.executable} -m pip install --no-deps --target "
             f"{runtime} -r requirements-vitra.txt\n"
-            "Daarna start run_vitra_test.bat de VITRA-stap automatisch in een "
-            "subprocess met die runtime.")
+            "Daarna start scripts/run_vitra_test.sh (Linux) of "
+            "scripts\\run_vitra_test.bat (Windows) de VITRA-stap automatisch "
+            "in een subprocess met die runtime.")
     env = os.environ.copy()
     env[ISOLATED_ENV] = "1"
     env["PYTHONPATH"] = os.pathsep.join(

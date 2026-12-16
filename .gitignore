@@ -130,6 +130,7 @@ celerybeat.pid
 # Environments
 .env
 .venv
+.venv-*/
 env/
 venv/
 ENV/
@@ -172,8 +173,9 @@ third_party/
 # Local video data
 data/*.mp4
 
-# Windows metadata
+# OS metadata
 Thumbs.db
+.DS_Store
 cython_debug/
 
 # PyCharm

@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Shell-launchers moeten LF houden; Windows-launchers CRLF.
+*.sh text eol=lf
+*.bat text eol=crlf

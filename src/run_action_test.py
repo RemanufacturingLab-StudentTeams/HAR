@@ -75,10 +75,11 @@ def ensure_internvideo25_runtime(cfg: dict) -> None:
         raise SystemExit(
             "InternVideo2.5 vereist transformers 4.x, maar de venv heeft 5.x.\n"
             "Installeer de aparte runtime (eenmalig):\n"
-            "  .venv\\Scripts\\python.exe -m pip install --no-deps --target "
+            f"  {sys.executable} -m pip install --no-deps --target "
             f"{runtime} -r requirements-vitra.txt\n"
-            "Daarna start run_internvideo25_test.bat de stap automatisch in "
-            "een subprocess met die runtime.")
+            "Daarna start scripts/run_internvideo25_test.sh (Linux) of "
+            "scripts\\run_internvideo25_test.bat (Windows) de stap "
+            "automatisch in een subprocess met die runtime.")
     env = os.environ.copy()
     env[INTERNVIDEO25_ISOLATED_ENV] = "1"
     env["PYTHONPATH"] = os.pathsep.join(

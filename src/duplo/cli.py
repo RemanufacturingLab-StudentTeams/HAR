@@ -15,11 +15,12 @@ def parse_args() -> argparse.Namespace:
                              "(actieclassificatie: xclip, internvideo2, "
                              "actionclip, smolvlm2, internvideo25 of "
                              "internvideo3)")
-    # Bat-level flag (run_common.bat): .bat-scripts geven alle argumenten
-    # met %* door, inclusief --upgrade. Batch splitst --upgrade=<waarde> in
-    # twee tokens, dus filteren in .bat is onbetrouwbaar; accepteer de flag
-    # hier en negeer hem (herinstallatie gebeurt in run_common.bat, of via
-    # 'auto_install_torch: true' bij direct Python-gebruik).
+    # Startscript-level flag (run_common.bat/.sh): de startscripts geven
+    # alle argumenten door, inclusief --upgrade. Batch splitst
+    # --upgrade=<waarde> in twee tokens, dus filteren in .bat is
+    # onbetrouwbaar; accepteer de flag hier en negeer hem (herinstallatie
+    # gebeurt in run_common, of via 'auto_install_torch: true' bij direct
+    # Python-gebruik).
     parser.add_argument("--upgrade", nargs="?", const=True, default=None,
                         help=argparse.SUPPRESS)
     return parser.parse_args()

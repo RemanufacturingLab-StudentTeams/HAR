@@ -1,8 +1,9 @@
 """Spraakannotatie: test spraakmodellen (Vosk + faster-whisper) op een eigen opname.
 
 Gebruik (vanuit de projectmap):
-    run_asr_test.bat data\\opname_3min.m4a --combi small --vanaf 88
-    run_asr_test.bat data\\opname_3min.m4a --models vosk,small,medium
+    scripts/run_asr_test.sh data/opname_3min.m4a --combi small --vanaf 88   (Linux)
+    scripts\\run_asr_test.bat data\\opname_3min.m4a --combi small --vanaf 88 (Windows)
+    scripts/run_asr_test.sh data/opname_3min.m4a --models vosk,small,medium
 
 Wat het doet, per model:
   1. transcribeert de audio met tijdstempels per woord

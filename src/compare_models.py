@@ -48,7 +48,7 @@ def parse_args() -> argparse.Namespace:
                         help="map voor het rapport; standaard <output_dir>/comparison")
     parser.add_argument("--task", choices=("all", *TASKS), default="all",
                         help="beperk het rapport tot één benchmarktaak")
-    # Bat-level flag (run_common.bat): zie duplo.cli.parse_args.
+    # Startscript-level flag (run_common.bat/.sh): zie duplo.cli.parse_args.
     parser.add_argument("--upgrade", nargs="?", const=True, default=None,
                         help=argparse.SUPPRESS)
     return parser.parse_args()
@@ -624,7 +624,7 @@ def main(cfg_path: str, output: str | None = None,
             or vitra_paths or action_paths):
         raise SystemExit(
             f"Geen modeltesten gevonden in {output_dir} voor taak "
-            f"'{task}'; draai eerst de relevante run_*_test.bat scripts.")
+            f"'{task}'; draai eerst de relevante startscripts in scripts/.")
 
     tool_classes = [str(tool).strip().lower()
                     for tool in cfg.get("tool_classes", [])]

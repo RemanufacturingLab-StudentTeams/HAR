@@ -398,7 +398,7 @@ def _import_vitra(repo_path: str | Path):
         if missing and not (missing == "vitra" or missing.startswith("vitra.")):
             raise SystemExit(
                 f"VITRA is gevonden, maar dependency {missing!r} ontbreekt. "
-                "Draai run_vitra_test.bat --upgrade."
+                "Draai scripts/run_vitra_test.sh --upgrade (Linux) of scripts\\run_vitra_test.bat --upgrade (Windows)."
             ) from exc
         path = Path(str(repo_path))
         if not path.is_dir():
@@ -406,8 +406,9 @@ def _import_vitra(repo_path: str | Path):
                 "De VITRA-repo is niet gevonden. Clone hem eenmalig:\n"
                 "  git clone https://github.com/microsoft/VITRA.git "
                 f"{path}\n"
-                "Daarna regelt run_vitra_test.bat --upgrade de runtime-"
-                "dependencies."
+                "Daarna regelt scripts/run_vitra_test.sh --upgrade (Linux) "
+                "of scripts\\run_vitra_test.bat --upgrade (Windows) de "
+                "runtime-dependencies."
             ) from exc
         sys.path.insert(0, str(path.resolve()))
         try:
@@ -415,12 +416,14 @@ def _import_vitra(repo_path: str | Path):
         except ModuleNotFoundError as exc2:
             raise SystemExit(
                 "VITRA kon niet worden geïmporteerd; ontbrekende module: "
-                f"{exc2.name!r}. Draai run_vitra_test.bat --upgrade."
+                f"{exc2.name!r}. Draai scripts/run_vitra_test.sh --upgrade (Linux) "
+                "of scripts\\run_vitra_test.bat --upgrade (Windows)."
             ) from exc2
     except ImportError as exc:
         raise SystemExit(
             f"VITRA kon niet worden geïmporteerd: {exc}. Controleer de "
-            "runtime-dependencies met run_vitra_test.bat --upgrade."
+            "runtime-dependencies met scripts/run_vitra_test.sh --upgrade (Linux) "
+            "of scripts\\run_vitra_test.bat --upgrade (Windows)."
         ) from exc
 
 
