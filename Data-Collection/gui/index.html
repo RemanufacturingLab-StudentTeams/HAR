@@ -1,0 +1,1906 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>DUPLO Data-Collection</title>
+<style>
+:root {
+  --bg: #FAF9F5; --side: #F3F1EA; --surface: #FFFFFF; --bubble: #EFECE3;
+  --text: #1F1E1D; --muted: #6B685F; --faint: #96938A; --border: #E4E0D5;
+  --hover: #ECE9DF; --active: #E4E0D3; --pal-accent: #C2603E; --pal-accent-2: #A9512F;
+  --on-accent: #FFFFFF; --track: #EAE6DB; --ok: #2E7D4F; --fail: #B42318;
+  --warn: #9A5800; --info: #2F67AD; --shadow: 0 1px 2px rgba(31,30,29,.04), 0 6px 24px rgba(31,30,29,.06);
+  --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+  --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #262624; --side: #1F1E1C; --surface: #30302E; --bubble: #3A3936;
+    --text: #F0EEE6; --muted: #B5B1A6; --faint: #8C887E; --border: #3F3E3A;
+    --hover: #33322F; --active: #3D3C38; --pal-accent: #D97757; --pal-accent-2: #E48D6F;
+    --on-accent: #1F1E1D; --track: #3B3A37; --ok: #62C48B; --fail: #F28274;
+    --warn: #E6AE52; --info: #84B4F0; --shadow: 0 1px 2px rgba(0,0,0,.2), 0 6px 24px rgba(0,0,0,.25);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #262624; --side: #1F1E1C; --surface: #30302E; --bubble: #3A3936;
+  --text: #F0EEE6; --muted: #B5B1A6; --faint: #8C887E; --border: #3F3E3A;
+  --hover: #33322F; --active: #3D3C38; --pal-accent: #D97757; --pal-accent-2: #E48D6F;
+  --on-accent: #1F1E1D; --track: #3B3A37; --ok: #62C48B; --fail: #F28274;
+  --warn: #E6AE52; --info: #84B4F0; --shadow: 0 1px 2px rgba(0,0,0,.2), 0 6px 24px rgba(0,0,0,.25);
+  color-scheme: dark;
+}
+:root {
+  --scroll: #D8D3C6;
+  --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B685F' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --scroll: #4A4945;
+    --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B5B1A6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+}
+:root[data-theme="dark"] {
+  --scroll: #4A4945;
+  --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B5B1A6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/* ---------- thema's (Weergave in de zijbalk). Warm is de standaard. ---------- */
+:root { --accent: var(--pal-accent); --accent-2: var(--pal-accent-2); }
+
+/* Koel: grijs en wit */
+:root[data-palette="cool"] {
+  --bg: #F7F8FA; --side: #EEF0F3; --surface: #FFFFFF; --bubble: #E9ECF1; --text: #1B1F24; --muted: #5B6470;
+  --faint: #8B939E; --border: #DDE1E7; --hover: #E6E9EE; --active: #DCE1E8; --track: #E3E7EC; --scroll: #CBD1D9;
+  --pal-accent: #2F6FB0; --pal-accent-2: #255A91; --on-accent: #FFFFFF;
+}
+/* Nacht: blauwtinten */
+:root[data-palette="night"] {
+  --bg: #F4F6FB; --side: #E9EDF7; --surface: #FFFFFF; --bubble: #E3E8F4; --text: #18203A; --muted: #55607E;
+  --faint: #8790AA; --border: #D7DDEC; --hover: #E1E6F2; --active: #D6DDEE; --track: #DEE3F0; --scroll: #C6CEE2;
+  --pal-accent: #4F5FD6; --pal-accent-2: #3F4EC0; --on-accent: #FFFFFF;
+}
+/* Contrast: zwart op wit, extra duidelijk */
+:root[data-palette="contrast"] {
+  --bg: #FFFFFF; --side: #F2F2F2; --surface: #FFFFFF; --bubble: #EDEDED; --text: #000000; --muted: #2B2B2B;
+  --faint: #555555; --border: #6B6B6B; --hover: #E4E4E4; --active: #D6D6D6; --track: #CFCFCF; --scroll: #8A8A8A;
+  --pal-accent: #0B5CAD; --pal-accent-2: #084A8C; --on-accent: #FFFFFF;
+  --ok: #0A6B2E; --fail: #A50E0E; --warn: #7A4300; --info: #0B5CAD;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-palette="cool"]:not([data-theme="light"]) {
+    --bg: #1B1D21; --side: #15171A; --surface: #24272C; --bubble: #2E3238; --text: #E8EBEF; --muted: #A7AFB9;
+    --faint: #7D8590; --border: #353A41; --hover: #2A2E34; --active: #323840; --track: #30353C; --scroll: #3E444C;
+    --pal-accent: #6EA4E8; --pal-accent-2: #8AB7EE; --on-accent: #111418;
+  }
+  :root[data-palette="night"]:not([data-theme="light"]) {
+    --bg: #141A2E; --side: #0F1424; --surface: #1C2440; --bubble: #252F52; --text: #E6EAF7; --muted: #A4ADCB;
+    --faint: #78829F; --border: #2C3658; --hover: #222B4A; --active: #2A355A; --track: #283255; --scroll: #34406A;
+    --pal-accent: #8C9BFF; --pal-accent-2: #A5B1FF; --on-accent: #10142A;
+  }
+  :root[data-palette="contrast"]:not([data-theme="light"]) {
+    --bg: #000000; --side: #0A0A0A; --surface: #121212; --bubble: #1F1F1F; --text: #FFFFFF; --muted: #E0E0E0;
+    --faint: #BDBDBD; --border: #8A8A8A; --hover: #1E1E1E; --active: #2A2A2A; --track: #333333; --scroll: #777777;
+    --pal-accent: #FFD400; --pal-accent-2: #FFE14D; --on-accent: #000000;
+    --ok: #5CE08F; --fail: #FF7A7A; --warn: #FFC24D; --info: #7CC4FF;
+  }
+}
+:root[data-palette="cool"][data-theme="dark"] {
+  --bg: #1B1D21; --side: #15171A; --surface: #24272C; --bubble: #2E3238; --text: #E8EBEF; --muted: #A7AFB9;
+  --faint: #7D8590; --border: #353A41; --hover: #2A2E34; --active: #323840; --track: #30353C; --scroll: #3E444C;
+  --pal-accent: #6EA4E8; --pal-accent-2: #8AB7EE; --on-accent: #111418;
+}
+:root[data-palette="night"][data-theme="dark"] {
+  --bg: #141A2E; --side: #0F1424; --surface: #1C2440; --bubble: #252F52; --text: #E6EAF7; --muted: #A4ADCB;
+  --faint: #78829F; --border: #2C3658; --hover: #222B4A; --active: #2A355A; --track: #283255; --scroll: #34406A;
+  --pal-accent: #8C9BFF; --pal-accent-2: #A5B1FF; --on-accent: #10142A;
+}
+:root[data-palette="contrast"][data-theme="dark"] {
+  --bg: #000000; --side: #0A0A0A; --surface: #121212; --bubble: #1F1F1F; --text: #FFFFFF; --muted: #E0E0E0;
+  --faint: #BDBDBD; --border: #8A8A8A; --hover: #1E1E1E; --active: #2A2A2A; --track: #333333; --scroll: #777777;
+  --pal-accent: #FFD400; --pal-accent-2: #FFE14D; --on-accent: #000000;
+  --ok: #5CE08F; --fail: #FF7A7A; --warn: #FFC24D; --info: #7CC4FF;
+}
+
+/* Accentkleuren (Weergave in de zijbalk). Standaard = de kleur van het thema. */
+/* Eigen kleur: tint (--custom-h) en felheid (--custom-s) komen van de schuifjes. */
+:root { --custom-h: 200; --custom-s: 60%; }
+:root[data-accent="custom"] { --accent: hsl(var(--custom-h) var(--custom-s) 44%); --accent-2: hsl(var(--custom-h) var(--custom-s) 36%); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])[data-accent="custom"] { --accent: hsl(var(--custom-h) var(--custom-s) 68%); --accent-2: hsl(var(--custom-h) var(--custom-s) 76%); }
+}
+:root[data-theme="dark"][data-accent="custom"] { --accent: hsl(var(--custom-h) var(--custom-s) 68%); --accent-2: hsl(var(--custom-h) var(--custom-s) 76%); }
+:root[data-accent="terracotta"] { --accent: #C2603E; --accent-2: #A9512F; }
+:root[data-accent="red"]    { --accent: #C8323C; --accent-2: #A8262F; }
+:root[data-accent="orange"] { --accent: #D2691E; --accent-2: #B5571A; }
+:root[data-accent="yellow"] { --accent: #A87B00; --accent-2: #8C6600; }
+:root[data-accent="teal"]   { --accent: #0F8A85; --accent-2: #0B6F6B; }
+:root[data-accent="pink"]   { --accent: #C2407E; --accent-2: #A23268; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])[data-accent="red"]    { --accent: #F06A72; --accent-2: #F4888E; }
+  :root:not([data-theme="light"])[data-accent="orange"] { --accent: #F09A5A; --accent-2: #F4B07A; }
+  :root:not([data-theme="light"])[data-accent="yellow"] { --accent: #F2C94C; --accent-2: #F6D673; }
+  :root:not([data-theme="light"])[data-accent="teal"]   { --accent: #4FC9C4; --accent-2: #73D6D2; }
+  :root:not([data-theme="light"])[data-accent="pink"]   { --accent: #F07CB4; --accent-2: #F49AC6; }
+}
+:root[data-theme="dark"][data-accent="red"]    { --accent: #F06A72; --accent-2: #F4888E; }
+:root[data-theme="dark"][data-accent="orange"] { --accent: #F09A5A; --accent-2: #F4B07A; }
+:root[data-theme="dark"][data-accent="yellow"] { --accent: #F2C94C; --accent-2: #F6D673; }
+:root[data-theme="dark"][data-accent="teal"]   { --accent: #4FC9C4; --accent-2: #73D6D2; }
+:root[data-theme="dark"][data-accent="pink"]   { --accent: #F07CB4; --accent-2: #F49AC6; }
+:root[data-accent="blue"]     { --accent: #2F6FB0; --accent-2: #255A91; }
+:root[data-accent="green"]    { --accent: #2E7D5B; --accent-2: #246649; }
+:root[data-accent="purple"]   { --accent: #6E56CF; --accent-2: #5B45B5; }
+:root[data-accent="graphite"] { --accent: #4A4844; --accent-2: #33312E; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])[data-accent="terracotta"] { --accent: #D97757; --accent-2: #E48D6F; }
+  :root:not([data-theme="light"])[data-accent="blue"]     { --accent: #6EA4E8; --accent-2: #8AB7EE; }
+  :root:not([data-theme="light"])[data-accent="green"]    { --accent: #5FBF8F; --accent-2: #7ACFA3; }
+  :root:not([data-theme="light"])[data-accent="purple"]   { --accent: #A08CF0; --accent-2: #B4A4F4; }
+  :root:not([data-theme="light"])[data-accent="graphite"] { --accent: #CFCBC0; --accent-2: #E0DCD2; }
+}
+:root[data-theme="dark"][data-accent="terracotta"] { --accent: #D97757; --accent-2: #E48D6F; }
+:root[data-theme="dark"][data-accent="blue"]     { --accent: #6EA4E8; --accent-2: #8AB7EE; }
+:root[data-theme="dark"][data-accent="green"]    { --accent: #5FBF8F; --accent-2: #7ACFA3; }
+:root[data-theme="dark"][data-accent="purple"]   { --accent: #A08CF0; --accent-2: #B4A4F4; }
+:root[data-theme="dark"][data-accent="graphite"] { --accent: #CFCBC0; --accent-2: #E0DCD2; }
+
+html { font-size: 15px; }
+html[data-size="1"] { font-size: 17px; }
+html[data-size="2"] { font-size: 19px; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans);
+  line-height: 1.5; height: 100vh; }
+/* clip i.p.v. hidden: dan kan niets het hele venster per ongeluk verschuiven */
+html, body, .app, main { overflow: clip; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.serif { font-family: var(--serif); font-weight: 400; letter-spacing: -0.01em; }
+
+/* ---------- layout ---------- */
+.app { display: grid; grid-template-columns: 264px 1fr; height: 100vh; }
+.sidebar { background: var(--side); border-right: 1px solid var(--border); display: flex;
+  flex-direction: column; padding: 18px 10px 12px; gap: 2px; min-height: 0; }
+.sidebar nav { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; }
+.new-btn, .nav-item, .recent button { width: 100%; }
+.new-btn { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px;
+  border: none; background: transparent; color: var(--accent); font-weight: 600; text-align: left; }
+.new-btn .plus { width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--on-accent);
+  display: grid; place-items: center; }
+.new-btn .plus svg { width: 14px; height: 14px; stroke-width: 2.4; }
+.new-btn:hover { background: var(--hover); }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px;
+  border: none; background: transparent; text-align: left; color: var(--text); }
+.nav-item:hover { background: var(--hover); }
+.nav-item[aria-current="page"] { background: var(--active); font-weight: 600; }
+.side-label { font-size: .75rem; color: var(--faint); padding: 14px 10px 4px; font-weight: 600; letter-spacing: .02em; }
+.recent { flex: 1; overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 1px; }
+.recent button { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; border: none;
+  background: transparent; text-align: left; font-size: .88rem; color: var(--text); min-width: 0; }
+.recent button:hover { background: var(--hover); }
+.recent .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--faint); }
+.dot.running { background: var(--accent); animation: pulse 1.2s ease-in-out infinite; }
+.dot.ok { background: var(--ok); } .dot.fail { background: var(--fail); } .dot.cancelled { background: var(--fail); }
+.recent .empty { font-size: .85rem; color: var(--faint); padding: 4px 10px; }
+.side-status { margin: 6px 4px; padding: 10px 12px; border-radius: 12px; background: var(--surface);
+  border: 1px solid var(--border); font-size: .85rem; display: none; }
+.side-status.show { display: block; }
+.side-status .row { display: flex; justify-content: space-between; gap: 8px; }
+.side-status .mini { height: 4px; border-radius: 2px; background: var(--track); margin-top: 6px; overflow: hidden; }
+.side-status .mini div { height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+.side-bottom { padding: 8px 0 0; border-top: 1px solid var(--border); position: relative; }
+.side-bottom > .icon-btn { width: 100%; padding: 9px 10px; font-size: .92rem; }
+
+/* ---------- weergave-paneel ---------- */
+.pop { position: absolute; bottom: calc(100% + 6px); left: 0; width: 300px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); padding: 14px; z-index: 5;
+  display: flex; flex-direction: column; gap: 12px; }
+.pop h4 { margin: 0 0 6px; font-size: .75rem; color: var(--faint); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+.pop .seg { display: flex; width: 100%; }
+.pop .seg button { flex: 1; }
+/* ---------- label-kiezer ---------- */
+.label-pick { position: relative; min-width: 0; }
+.pill-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--bg);
+  border-radius: 10px; padding: 4px 8px 4px 10px; font-size: .86rem; color: var(--muted); max-width: 190px; }
+.pill-btn:hover { border-color: var(--faint); color: var(--text); }
+.pill-btn.set { color: var(--text); font-weight: 500; }
+.pill-btn svg.i { width: 15px; height: 15px; }
+.pill-btn #labelTxt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.label-menu { position: absolute; bottom: calc(100% + 8px); left: 0; width: 280px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); padding: 8px; z-index: 6; }
+.label-new { display: flex; gap: 6px; margin-bottom: 6px; }
+.label-menu input { flex: 1; min-width: 0; border: 1px solid var(--border); background: var(--bg); border-radius: 9px;
+  padding: 7px 10px; outline: none; }
+.plus-btn { width: 34px; flex: none; border: none; border-radius: 9px; background: var(--accent); color: var(--on-accent);
+  display: grid; place-items: center; }
+.plus-btn:hover { background: var(--accent-2); }
+.plus-btn svg.i { width: 16px; height: 16px; stroke-width: 2.4; }
+.label-menu input:focus { border-color: var(--accent); }
+.label-list { max-height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; }
+.opt { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 8px; border: none;
+  background: transparent; text-align: left; font-size: .9rem; width: 100%; color: var(--text); }
+.opt.active, .opt:hover { background: var(--hover); }
+.opt .check { width: 14px; color: var(--accent); font-weight: 700; flex: none; }
+.opt .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.opt.new { color: var(--accent); font-weight: 600; }
+.opt .del { color: var(--faint); padding: 0 4px; border-radius: 6px; font-size: 1rem; line-height: 1; }
+.opt .del:hover { color: var(--fail); background: var(--active); }
+.label-empty { font-size: .85rem; color: var(--faint); padding: 8px 10px; }
+
+.colors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.color-opt { display: flex; align-items: center; gap: 7px; padding: 5px 8px; border-radius: 8px; border: 1px solid transparent;
+  background: transparent; font-size: .82rem; color: var(--text); text-align: left; white-space: nowrap; }
+.color-opt:hover { background: var(--hover); }
+.color-opt[aria-checked="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); font-weight: 600; }
+.cdot { width: 13px; height: 13px; border-radius: 50%; flex: none; }
+.cdot.rainbow { background: conic-gradient(hsl(0 70% 55%), hsl(60 70% 55%), hsl(120 70% 50%), hsl(180 70% 50%), hsl(240 70% 60%), hsl(300 70% 58%), hsl(360 70% 55%)); }
+.custom-accent { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.slider { display: grid; grid-template-columns: 74px 1fr; align-items: center; gap: 8px; font-size: .82rem; color: var(--muted); }
+.pal-wide { grid-column: span 2; }
+.reset-btn { align-self: flex-end; padding: 3px 10px; font-size: .8rem; }
+.pop { max-height: calc(100vh - 90px); overflow-y: auto; }
+#tHue { background: linear-gradient(to right, hsl(0 60% 55%), hsl(60 60% 55%), hsl(120 55% 48%), hsl(180 55% 48%), hsl(240 60% 60%), hsl(300 55% 58%), hsl(359 60% 55%)); }
+#tSat { background: linear-gradient(to right, hsl(var(--t-h, 40) 0% 55%), hsl(var(--t-h, 40) 45% 55%)); }
+#tBri { background: linear-gradient(to right, #0b0b0b, #f7f7f7); }
+#tCon { background: linear-gradient(to right, #8c8c8c, #000); }
+.slider input[type=range] { -webkit-appearance: none; appearance: none; height: 12px; border-radius: 6px; margin: 0; cursor: pointer;
+  border: 1px solid var(--border); accent-color: auto; }
+.slider input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--accent); border: 3px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 1px 3px rgba(0,0,0,.3); }
+#hue { background: linear-gradient(to right, hsl(0 70% 55%), hsl(60 70% 55%), hsl(120 70% 48%), hsl(180 70% 48%), hsl(240 70% 60%), hsl(300 70% 58%), hsl(359 70% 55%)); }
+#sat { background: linear-gradient(to right, hsl(var(--custom-h) 10% 50%), hsl(var(--custom-h) 90% 50%)); }
+.pals { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pal { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 10px;
+  background: transparent; font-size: .86rem; text-align: left; }
+.pal:hover { background: var(--hover); }
+.pal[aria-checked="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); font-weight: 600; }
+.pop :focus-visible { outline-width: 1.5px; outline-offset: 1px; }
+.pal-prev { width: 26px; height: 18px; border-radius: 5px; border: 1px solid; display: flex; align-items: flex-end; justify-content: flex-end; padding: 2px; flex: none; }
+.pal-prev i { width: 8px; height: 8px; border-radius: 50%; display: block; }
+
+/* ---------- scrollbars ---------- */
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: var(--faint); }
+::-webkit-scrollbar-corner { background: transparent; }
+/* in afgeronde panelen blijft de scrollbalk binnen de ronde hoeken */
+.settings::-webkit-scrollbar-track, .pop::-webkit-scrollbar-track { margin-block: 14px; }
+.label-list::-webkit-scrollbar-track { margin-block: 4px; }
+.settings::-webkit-scrollbar, .pop::-webkit-scrollbar { width: 14px; }
+.settings::-webkit-scrollbar-thumb, .pop::-webkit-scrollbar-thumb { border-width: 4px; }
+
+/* ---------- dropdowns ---------- */
+select { appearance: none; -webkit-appearance: none; cursor: pointer; background-color: var(--bg);
+  background-image: var(--chev); background-repeat: no-repeat; background-position: right 10px center; background-size: 14px;
+  border: 1px solid var(--border); border-radius: 10px; padding: 7px 34px 7px 12px; color: var(--text); outline: none; }
+select:hover { border-color: var(--faint); }
+select:focus-visible { border-color: var(--accent); outline: 2px solid color-mix(in srgb, var(--accent) 35%, transparent); outline-offset: 1px; }
+select option { background: var(--surface); color: var(--text); }
+.icon-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 9px;
+  border: 1px solid transparent; background: transparent; color: var(--muted); font-size: .85rem; }
+.icon-btn:hover { background: var(--hover); color: var(--text); }
+
+main { min-width: 0; min-height: 0; position: relative; }
+.page { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.page[hidden] { display: none; }
+.scroll { flex: 1; overflow-y: auto; min-height: 0; }
+.column { max-width: 780px; margin: 0 auto; padding: 28px 24px 24px; }
+
+/* ---------- welcome ---------- */
+.welcome { text-align: center; padding: 0 0 28px; }
+#page-collect:not(.empty) .welcome, #page-collect.settings-open .welcome { display: none; }
+input::placeholder, textarea::placeholder { color: var(--faint); opacity: 1; }
+#page-collect.empty { justify-content: center; padding-bottom: 10vh; }
+#page-collect.empty .scroll { flex: none; overflow: visible; }
+#page-collect.empty .column { padding-bottom: 0; }
+#page-collect.empty .hint { visibility: hidden; }
+.welcome h1 { font-size: 2.3rem; margin: 0 0 6px; }
+.welcome p { color: var(--muted); margin: 0 auto 20px; max-width: 520px; }
+.suggest { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.chip-btn { border: 1px solid var(--border); background: var(--surface); border-radius: 999px;
+  padding: 6px 12px; font-size: .88rem; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; }
+.chip-btn:hover { color: var(--text); border-color: var(--faint); }
+
+/* ---------- composer ---------- */
+.composer-wrap { padding: 0 24px 16px; }
+.composer-inner { max-width: 780px; margin: 0 auto; }
+.composer { background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+  box-shadow: var(--shadow); padding: 12px 12px 10px 16px; }
+.composer:focus-within { border-color: color-mix(in srgb, var(--faint) 55%, var(--border)); }
+.composer textarea { width: 100%; border: none; outline: none; background: transparent; resize: none;
+  min-height: 52px; max-height: 220px; font-size: 1rem; padding: 4px 0; }
+.composer textarea::placeholder { color: var(--faint); }
+.kw-box { display: flex; align-items: center; gap: 10px; padding: 8px 0 12px; color: var(--muted); }
+.kw-box b { color: var(--text); font-weight: 600; }
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.spacer { flex: 1; }
+.seg { display: inline-flex; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 2px; }
+.seg button { border: none; background: transparent; padding: 4px 10px; border-radius: 8px; font-size: .86rem; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); font-weight: 600; }
+.pill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 10px;
+  padding: 2px 4px 2px 10px; font-size: .86rem; color: var(--muted); background: var(--bg); }
+.pill input { border: none; background: transparent; outline: none; width: 110px; padding: 3px 4px; color: var(--text); }
+.pill input.num { width: 46px; }
+.composer .row { flex-wrap: nowrap; }
+.composer .pill input { width: 92px; }
+.composer .pill input.num { width: 64px; }
+
+/* ---------- getalvelden: eigen op/neer-knopjes i.p.v. die van Windows ---------- */
+input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.num-wrap { position: relative; display: inline-flex; align-items: center; }
+.field .num-wrap { display: flex; }
+.field .num-wrap input { flex: 1; min-width: 0; }
+.num-wrap input { padding-right: 30px !important; }
+.num-step { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 4px; }
+.num-btn { width: 18px; height: 11px; display: grid; place-items: center; border: none; border-radius: 3px;
+  background: transparent; color: var(--muted); padding: 0; cursor: pointer; }
+.num-btn:hover { background: var(--hover); color: var(--text); }
+.num-btn:active { background: var(--active); }
+.num-btn svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+/* in het kleine Aantal-veld: nog iets kleiner, zodat de hover de rand niet raakt */
+.pill .num-step { right: 2px; gap: 3px; }
+.pill .num-btn { height: 9px; width: 16px; }
+.pill .num-btn svg { width: 10px; height: 10px; }
+.pill .num-wrap input { padding-right: 24px !important; }
+.composer .seg { flex: none; }
+.ghost { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: transparent;
+  border-radius: 10px; padding: 5px 10px; font-size: .86rem; color: var(--muted); }
+.ghost:hover { background: var(--hover); color: var(--text); }
+.ghost[aria-expanded="true"] { background: var(--active); color: var(--text); }
+.send { width: 36px; height: 36px; border-radius: 11px; border: none; background: var(--accent); color: var(--on-accent);
+  display: grid; place-items: center; transition: background .15s; }
+.send:hover { background: var(--accent-2); }
+.send:disabled { opacity: .4; cursor: default; }
+.send.stop { background: var(--text); color: var(--bg); }
+.hint { font-size: .8rem; color: var(--faint); text-align: center; padding-top: 8px; }
+
+/* ---------- settings panel ---------- */
+.settings { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow);
+  margin-bottom: 10px; padding: 16px 18px; max-height: 46vh; overflow-y: auto; }
+.settings[hidden] { display: none; }
+.settings h3 { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); margin: 14px 0 8px; font-weight: 600; }
+.settings h3:first-child { margin-top: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px 14px; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: .86rem; }
+.field > span { color: var(--muted); }
+.field input[type=text], .field input[type=number], .text-input {
+  border: 1px solid var(--border); background: var(--bg); border-radius: 10px; padding: 7px 12px; outline: none; }
+.field input:focus, .text-input:focus { border-color: var(--accent); }
+.field select { width: 100%; }
+#resCustom { margin-top: 6px; }
+.with-btn { display: flex; gap: 6px; } .with-btn input { flex: 1; min-width: 0; }
+.switch { display: flex; align-items: center; gap: 10px; font-size: .9rem; cursor: pointer; user-select: none; padding: 4px 0; }
+.switch input { appearance: none; width: 34px; height: 20px; border-radius: 10px; background: var(--track);
+  position: relative; margin: 0; cursor: pointer; transition: background .15s; flex: none; border: 1px solid var(--border); }
+.switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--surface); box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: left .15s; }
+.switch input:checked { background: var(--accent); border-color: var(--accent); }
+.switch input:checked::after { left: 16px; }
+.sub { padding-left: 44px; }
+.range-wrap { display: flex; flex-direction: column; gap: 4px; }
+input[type=range] { accent-color: var(--accent); width: 100%; }
+.range-desc { font-size: .84rem; color: var(--muted); }
+
+/* ---------- messages / jobs ---------- */
+.feed { display: flex; flex-direction: column; gap: 36px; }
+.narrow { max-width: 200px; }
+.toggles { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 6px; }
+.new-btn[aria-current="page"] { background: var(--active); }
+.job { display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 20px; }
+.msg-user { align-self: flex-end; max-width: 85%; background: var(--bubble); border-radius: 18px;
+  padding: 10px 16px; }
+.msg-user .title { font-weight: 500; }
+.icon-only { padding: 6px 8px; color: var(--muted); }
+.msg-bot { display: flex; gap: 12px; align-items: flex-start; }
+.avatar { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--on-accent);
+  display: grid; place-items: center; flex: none; margin-top: 2px; }
+.avatar svg { width: 16px; height: 16px; stroke-width: 2; }
+.bot-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.badge { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 600; padding: 2px 9px;
+  border-radius: 999px; border: 1px solid var(--border); color: var(--muted); align-self: flex-start; }
+.badge.running { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+.badge.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+.badge.fail { color: var(--fail); border-color: color-mix(in srgb, var(--fail) 40%, transparent); }
+.badge.cancelled { color: var(--fail); border-color: color-mix(in srgb, var(--fail) 40%, transparent); }
+.progress { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px; }
+.progress[hidden] { display: none; }
+.p-top { display: flex; justify-content: space-between; font-size: .9rem; gap: 10px; }
+.p-label { font-weight: 600; }
+.p-pct { font-variant-numeric: tabular-nums; color: var(--muted); }
+.bar { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; margin: 7px 0 5px; position: relative; }
+.fill { height: 100%; width: 0; background: var(--accent); border-radius: 3px; transition: width .25s ease; }
+.bar.indet .fill { width: 35%; position: absolute; animation: indet 1.3s ease-in-out infinite; }
+.p-extra { font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; min-height: 1.2em; }
+.steps { display: flex; flex-direction: column; gap: 4px; }
+.step { display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: baseline; font-size: .93rem; }
+.step .ico { text-align: center; font-weight: 700; }
+.step .txt { min-width: 0; overflow-wrap: anywhere; }
+.meta { color: var(--faint); font-weight: 400; font-size: .85rem; margin-left: 8px; }
+.k-ok { color: var(--ok); } .k-fail { color: var(--fail); } .k-warn, .k-filter { color: var(--warn); }
+.k-down, .k-search, .k-info { color: var(--info); } .k-conv, .k-frames { color: var(--accent); } .k-skip { color: var(--faint); }
+.step .txt { color: var(--text); }
+.step-h { font-family: var(--serif); font-size: 1.1rem; margin-top: 14px; }
+.step-title { font-weight: 600; margin-top: 12px; }
+.step-title:first-child, .step-h:first-child { margin-top: 0; }
+.note { font-size: .9rem; color: var(--muted); }
+.logline { font-family: var(--mono); font-size: .8rem; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+.pv { display: grid; grid-template-columns: 16px 46px 1fr auto; gap: 8px; font-size: .92rem; padding: 2px 0; }
+.pv .d { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.pv .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pv .why { font-size: .8rem; color: var(--fail); width: 118px; text-align: center; }
+.pv.x .ico { color: var(--fail); }
+.pv { align-items: center; min-height: 34px; }
+.pv .rej { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 28px; width: 118px;
+  padding: 0 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+  font-size: .82rem; }
+.pv .rej svg.i { width: 14px; height: 14px; }
+.pv .rej:disabled { opacity: .5; cursor: default; }
+.pv .rej:hover { color: var(--fail); border-color: color-mix(in srgb, var(--fail) 45%, var(--border));
+  background: color-mix(in srgb, var(--fail) 6%, var(--surface)); }
+.pv.rejected .rej:hover { color: var(--text); border-color: var(--faint); background: var(--hover); }
+.pv.rejected .t, .pv.rejected .d { text-decoration: line-through; color: var(--fail); }
+.pv.rejected .ico { color: var(--fail); }
+.pv.searching .t { color: var(--muted); font-style: italic; }
+.pv.searching:not(.none) .t::after { content: ""; display: inline-block; width: 10px; height: 10px; margin-left: 8px; border-radius: 50%;
+  border: 2px solid var(--accent); border-right-color: transparent; animation: spin .8s linear infinite; vertical-align: -1px; }
+.pv.searching.none .t { color: var(--fail); font-style: normal; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.btn.danger { color: var(--fail); }
+.btn.danger:hover { border-color: var(--fail); background: color-mix(in srgb, var(--fail) 8%, transparent); }
+.pv.plus .ico { color: var(--ok); font-weight: 700; } .pv.x { color: var(--faint); } .pv.x .ico { color: var(--fail); }
+.pv.plus.rejected .ico { color: var(--fail); }
+.pv.res { color: var(--faint); }
+.result { margin-top: 4px; padding: 10px 14px; border-radius: 12px; font-size: .92rem; }
+.notice { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; font-size: .92rem;
+  background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.notice span { flex: 1; }
+.result.ok { background: color-mix(in srgb, var(--ok) 10%, transparent); }
+.result.fail { background: color-mix(in srgb, var(--fail) 10%, transparent); }
+.result.cancelled { background: color-mix(in srgb, var(--fail) 10%, transparent); }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--surface);
+  border-radius: 10px; padding: 6px 12px; font-size: .88rem; }
+.btn:hover { background: var(--hover); }
+.btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
+.btn.primary:hover { background: var(--accent-2); }
+.btn:disabled { opacity: .5; cursor: default; }
+
+/* ---------- tool pages ---------- */
+.page-head h1 { font-size: 1.9rem; margin: 6px 0 4px; }
+.page-head p { color: var(--muted); margin: 0 0 18px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; box-shadow: var(--shadow); }
+.card + .card { margin-top: 14px; }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.option { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; cursor: pointer; display: flex; gap: 8px; align-items: flex-start; font-size: .9rem; }
+.option input { accent-color: var(--accent); margin-top: 4px; }
+.option:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.option small { display: block; color: var(--muted); }
+details.help { color: var(--muted); font-size: .9rem; }
+details.help summary { cursor: pointer; color: var(--text); }
+.sumline { font-size: .85rem; color: var(--muted); }
+.sumline.bad { color: var(--fail); }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
+.stat .n { font-family: var(--serif); font-size: 1.9rem; line-height: 1.1; }
+.stat .l { font-size: .82rem; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 7px 10px; border-bottom: 1px solid var(--border); }
+th:first-child, td:first-child { text-align: left; }
+th { font-size: .78rem; color: var(--faint); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+tfoot td { font-weight: 700; border-bottom: none; }
+.thumbs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.thumbs img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; display: block; background: var(--track); }
+.thumbs-head { margin-bottom: 10px; } .thumbs-head h3 { margin: 0; font-size: 1.05rem; }
+@media (max-width: 1100px) { .thumbs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.editor { width: 100%; min-height: 380px; font-family: var(--mono); font-size: .88rem; border: 1px solid var(--border);
+  border-radius: 12px; background: var(--bg); padding: 12px 14px; resize: vertical; outline: none; line-height: 1.6; }
+.editor:focus { border-color: var(--accent); }
+.muted { color: var(--muted); } .small { font-size: .85rem; }
+code.k { font-family: var(--mono); font-size: .85em; background: var(--bubble); padding: 1px 5px; border-radius: 5px; }
+
+.toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px); opacity: 0;
+  background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: .9rem;
+  transition: all .2s; pointer-events: none; z-index: 10; max-width: 80vw; }
+.toast.show { opacity: 1; transform: translateX(-50%); }
+.toast.error { background: var(--fail); color: #fff; }
+
+/* ---------- beginners: stappen, uitleg ---------- */
+.steps-intro { display: flex; justify-content: center; gap: 28px; margin: 4px 0 22px; flex-wrap: wrap; }
+.steps-intro div { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .92rem; }
+.num { width: 22px; height: 22px; border-radius: 50%; background: var(--bubble); color: var(--text);
+  display: grid; place-items: center; font-size: .78rem; font-weight: 700; flex: none; }
+.try { font-size: .8rem; color: var(--faint); margin-bottom: 8px; }
+.help-text { font-size: .78rem; color: var(--faint); }
+.job.flash .msg-user { box-shadow: 0 0 0 2px var(--accent); transition: box-shadow .3s; }
+
+/* ---------- bibliotheek ---------- */
+.lib-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+.lib-bar select { background-color: var(--surface); font-size: .88rem; padding-top: 5px; padding-bottom: 5px; }
+.lib-count { font-size: .85rem; color: var(--muted); margin-bottom: 10px; }
+.vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+.tile { border: none; background: transparent; padding: 0; text-align: left; border-radius: 12px; display: flex; flex-direction: column; gap: 6px; }
+.tile .media { width: 100%; border-radius: 12px; overflow: hidden; background: var(--track); position: relative; }
+.vgrid .media { aspect-ratio: 16 / 9; }
+.fgrid .media { aspect-ratio: 1; border-radius: 10px; }
+.tile video, .tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tile .play { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; opacity: .9; }
+.tile .play span { width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,.45); display: grid; place-items: center; }
+.tile .play svg { width: 18px; height: 18px; fill: #fff; stroke: none; margin-left: 2px; }
+.tile .t { font-size: .9rem; font-weight: 500; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tile .m { font-size: .8rem; color: var(--faint); margin-top: -4px; }
+.tile:hover .media { outline: 2px solid var(--accent); outline-offset: 2px; }
+.more { display: flex; justify-content: center; margin-top: 18px; }
+.empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+.empty-state h2 { font-family: var(--serif); font-weight: 400; color: var(--text); margin: 0 0 6px; }
+.empty-state p { margin: 0 0 20px; }
+.empty-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+/* ---------- viewer ---------- */
+dialog.viewer { border: none; padding: 0; background: transparent; max-width: 92vw; max-height: 92vh; color: var(--text); }
+dialog.viewer::backdrop { background: rgba(20,20,19,.78); }
+.viewer-box { background: var(--surface); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; max-height: 92vh; }
+.viewer-media { background: #111; position: relative; overflow: hidden; flex: none;
+  width: min(86vw, 1100px); height: min(70vh, 700px); }
+.viewer-media img, .viewer-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+.viewer-media .empty-state { color: #ddd; padding-top: 25vh; }
+.viewer-foot { background: var(--surface); }
+.viewer-foot { display: flex; align-items: center; gap: 10px; padding: 12px 16px; }
+.viewer-foot .info { flex: 1; min-width: 0; }
+.viewer-foot .info b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.viewer-foot .info span { font-size: .82rem; color: var(--muted); }
+
+/* ---------- hulp ---------- */
+.flow { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.flow .card { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; margin: 0; }
+.flow .card h3 { margin: 0; font-size: 1rem; display: flex; gap: 10px; align-items: center; }
+.flow .card p { margin: 0; color: var(--muted); font-size: .92rem; flex: 1; }
+.flow .card button { align-self: flex-start; }
+.words { display: grid; grid-template-columns: 140px 1fr; gap: 8px 16px; font-size: .93rem; margin: 0; }
+.words dt { font-weight: 600; } .words dd { margin: 0; color: var(--muted); }
+.section-title { font-family: var(--serif); font-size: 1.25rem; font-weight: 400; margin: 28px 0 12px; }
+
+@keyframes pulse { 50% { opacity: .35; } }
+@keyframes indet { 0% { left: -35%; } 100% { left: 100%; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .bar.indet .fill { width: 100%; opacity: .35; }
+}
+@media (max-width: 1000px) { .options { grid-template-columns: 1fr; } .stats { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" aria-label="Navigatie">
+    <button class="new-btn" data-nav="collect" id="newBtn"><span class="plus" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Nieuwe verzameling</button>
+    <nav aria-label="Onderdelen">
+      <button class="nav-item" data-nav="library"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Bibliotheek</button>
+      <button class="nav-item" data-nav="dedup"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Unieke frames</button>
+      <button class="nav-item" data-nav="split"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h6"/></svg>Splitsen</button>
+      <button class="nav-item" data-nav="overview"><svg class="i" viewBox="0 0 24 24"><path d="M3 21h18M6 17V11M11 17V5M16 17v-8M21 17v-4"/></svg>Overzicht</button>
+      <button class="nav-item" data-nav="keywords"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h10M4 12h8M4 18h5"/><path d="m14 20 6-6-2.5-2.5-6 6V20z"/></svg>Zoektermen</button>
+      <button class="nav-item" data-nav="help"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.4M12 17h.01"/></svg>Hulp</button>
+    </nav>
+    <div class="side-label">Recent</div>
+    <div class="recent" id="recent"><div class="empty">Nog geen taken</div></div>
+    <div class="side-status" id="sideStatus" role="status">
+      <div class="row"><b id="ssLabel">Bezig</b><span id="ssPct"></span></div>
+      <div class="mini"><div id="ssFill"></div></div>
+    </div>
+    <div class="side-bottom">
+      <div class="pop" id="viewPop" hidden role="dialog" aria-label="Weergave">
+        <div><h4>Thema</h4>
+          <div class="pals" role="radiogroup" aria-label="Thema">
+            <button type="button" class="pal" role="radio" data-palette-btn=""><span class="pal-prev" style="background:#FAF9F5;border-color:#E4E0D5"><i style="background:#C2603E"></i></span>Warm</button>
+            <button type="button" class="pal" role="radio" data-palette-btn="cool"><span class="pal-prev" style="background:#F7F8FA;border-color:#DDE1E7"><i style="background:#2F6FB0"></i></span>Koel</button>
+            <button type="button" class="pal" role="radio" data-palette-btn="night"><span class="pal-prev" style="background:#141A2E;border-color:#2C3658"><i style="background:#8C9BFF"></i></span>Nacht</button>
+            <button type="button" class="pal" role="radio" data-palette-btn="contrast"><span class="pal-prev" style="background:#000;border-color:#8A8A8A"><i style="background:#FFD400"></i></span>Contrast</button>
+            <button type="button" class="pal pal-wide" role="radio" data-palette-btn="custom"><span class="pal-prev" id="customPrev"><i></i></span>Aangepast</button>
+          </div>
+          <div class="custom-accent" id="themeSliders" hidden>
+            <label class="slider"><span>Tint</span><input type="range" id="tHue" min="0" max="359" aria-label="Tint"></label>
+            <label class="slider"><span>Kleurigheid</span><input type="range" id="tSat" min="0" max="45" aria-label="Kleurigheid"></label>
+            <label class="slider"><span>Helderheid</span><input type="range" id="tBri" min="0" max="100" aria-label="Helderheid"></label>
+            <label class="slider"><span>Contrast</span><input type="range" id="tCon" min="0" max="100" aria-label="Contrast"></label>
+            <button type="button" class="ghost reset-btn" id="tReset">Terugzetten</button>
+          </div></div>
+        <div id="modeGroup"><h4>Modus</h4>
+          <div class="seg" role="group" aria-label="Modus">
+            <button type="button" data-theme-btn="system">Systeem</button>
+            <button type="button" data-theme-btn="light">Licht</button>
+            <button type="button" data-theme-btn="dark">Donker</button>
+          </div></div>
+        <div><h4>Kleur</h4>
+          <div class="colors" role="radiogroup" aria-label="Kleur">
+            <button type="button" class="color-opt" role="radio" data-accent-btn="graphite" title="Standaard"><span class="cdot" style="background:#6B6862"></span>Grijs</button>
+            <button type="button" class="color-opt" role="radio" data-accent-btn="red"><span class="cdot" style="background:#C8323C"></span>Rood</button>
+            <button type="button" class="color-opt" role="radio" data-accent-btn="orange"><span class="cdot" style="background:#D2691E"></span>Oranje</button>
+            <button type="button" class="color-opt" role="radio" data-accent-btn="yellow"><span class="cdot" style="background:#D9A400"></span>Geel</button>
+            <button type="button" class="color-opt" role="radio" data-accent-btn="green"><span class="cdot" style="background:#2E7D5B"></span>Groen</button>
+            <button type="button" class="color-opt" role="radio" data-accent-btn="teal"><span class="cdot" style="background:#0F8A85"></span>Turkoois</button>
+            <button type="button" class="color-opt" role="radio" data-accent-btn="blue"><span class="cdot" style="background:#2F6FB0"></span>Blauw</button>
+            <button type="button" class="color-opt" role="radio" data-accent-btn="purple"><span class="cdot" style="background:#6E56CF"></span>Paars</button>
+            <button type="button" class="color-opt" role="radio" data-accent-btn="pink"><span class="cdot" style="background:#C2407E"></span>Roze</button>
+            <button type="button" class="color-opt" role="radio" data-accent-btn="custom" title="Kies zelf met de schuifjes"><span class="cdot rainbow"></span>Eigen</button>
+          </div>
+          <div class="custom-accent" id="customAccent" hidden>
+            <label class="slider"><span>Kleur</span><input type="range" id="hue" min="0" max="359" value="200" aria-label="Kleur"></label>
+            <label class="slider"><span>Felheid</span><input type="range" id="sat" min="10" max="90" value="60" aria-label="Felheid"></label>
+          </div></div>
+        <div><h4>Tekstgrootte</h4>
+          <div class="seg" role="group" aria-label="Tekstgrootte">
+            <button type="button" data-size-btn="0">Normaal</button>
+            <button type="button" data-size-btn="1">Groot</button>
+            <button type="button" data-size-btn="2">Groter</button>
+          </div></div>
+      </div>
+      <button class="icon-btn" id="viewBtn" aria-expanded="false" aria-controls="viewPop"><svg class="i" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2a2 2 0 0 0-1.5 3.3A1.7 1.7 0 0 1 12 22z"/></svg>Weergave</button>
+    </div>
+  </aside>
+
+  <main>
+    <!-- ================= VERZAMELEN ================= -->
+    <section class="page empty" id="page-collect" aria-label="Verzamelen">
+      <div class="scroll" id="collectScroll">
+        <div class="column">
+          <div class="welcome" id="welcome">
+            <h1 class="serif">Wat wil je verzamelen?</h1>
+            <p>Video's downloaden en klaarmaken voor je dataset.</p>
+            <div class="steps-intro" aria-label="Zo werkt het">
+              <div><span class="num">1</span>Kies Links of Zoeken</div>
+              <div><span class="num">2</span>Plak of typ hieronder</div>
+              <div><span class="num">3</span>Druk op de pijl</div>
+            </div>
+            <div class="try">Of probeer een voorbeeld</div>
+            <div class="suggest" id="suggest"></div>
+          </div>
+          <div class="feed" id="feed-collect"></div>
+        </div>
+      </div>
+      <div class="composer-wrap">
+        <div class="composer-inner">
+          <div class="settings" id="settings" hidden aria-label="Instellingen">
+            <h3>Beeld</h3>
+            <div class="grid">
+              <label class="field"><span>Resolutie</span>
+                <select id="resolution">
+                  <option value="1920x1080">1920 x 1080 (Full HD)</option>
+                  <option value="1280x720" selected>1280 x 720 (HD)</option>
+                  <option value="854x480">854 x 480</option>
+                  <option value="640x360">640 x 360 (klein)</option>
+                  <option value="640x640">640 x 640 (vierkant, YOLO)</option>
+                  <option value="416x416">416 x 416 (vierkant, klein)</option>
+                  <option value="custom">Anders...</option>
+                </select>
+                <input type="text" id="resCustom" placeholder="bijv. 1024x576" aria-label="Eigen resolutie" hidden>
+              </label>
+              <label class="field"><span>FPS</span><input type="number" id="fps" value="30" min="1" max="120" step="1"><small class="help-text">Beelden per seconde</small></label>
+              <label class="field"><span>Passen</span>
+                <select id="fit"><option value="pad">Zwarte balken</option><option value="crop">Bijsnijden</option><option value="stretch">Uitrekken</option></select>
+                <small class="help-text">Als de vorm anders is</small>
+              </label>
+            </div>
+            <h3>Video's</h3>
+            <div class="grid">
+              <label class="field"><span>Max. lengte (sec)</span><input type="number" id="max_duration" value="600" min="0" step="10" placeholder="geen"><small class="help-text">Langere video's overslaan</small></label>
+              <label class="field"><span>Min. lengte (sec)</span><input type="number" id="min_duration" min="0" step="5" placeholder="geen"><small class="help-text">Kortere video's overslaan</small></label>
+            </div>
+            <div class="toggles">
+              <label class="switch"><input type="checkbox" id="no_audio" checked> Zonder audio</label>
+              <label class="switch"><input type="checkbox" id="clip"> Knippen in clips</label>
+            </div>
+            <div class="sub" id="clipSub"><label class="field narrow"><span>Clip-lengte (sec)</span><input type="number" id="clip_length" value="10" min="1"></label></div>
+            <h3>Frames</h3>
+            <label class="switch"><input type="checkbox" id="frames"> Frames opslaan</label>
+            <div class="sub stack" id="framesSub" style="gap:8px">
+              <label class="field narrow"><span>Per seconde</span><input type="number" id="frame_fps" value="2" min="0.5" step="0.5"></label>
+              <label class="switch"><input type="checkbox" id="dedup" checked> Alleen unieke frames</label>
+              <div class="range-wrap" id="dedupSub">
+                <input type="range" id="dedup_threshold" min="0" max="24" value="10" aria-label="Drempel ontdubbelen">
+                <div class="range-desc" id="dedupDesc"></div>
+              </div>
+            </div>
+            <h3>Opslaan</h3>
+            <div class="grid">
+              <label class="field"><span>Uitvoermap</span>
+                <div class="with-btn"><input type="text" id="output" value="data"><button class="ghost" data-pick="output" type="button">Bladeren</button></div>
+              </label>
+            </div>
+          </div>
+
+          <div class="composer">
+            <textarea id="input" rows="2" aria-label="Links of zoektermen" placeholder="Plak links, een per regel"></textarea>
+            <div class="kw-box" id="kwBox" hidden>
+              <svg class="i" viewBox="0 0 24 24"><path d="M4 6h10M4 12h8M4 18h5"/></svg>
+              <span>Alle zoektermen uit <b id="kwName">keywords.txt</b> <span id="kwCount"></span></span>
+              <button class="ghost" type="button" data-nav="keywords">Bewerken</button>
+            </div>
+            <div class="row">
+              <div class="seg" role="group" aria-label="Bron">
+                <button type="button" data-mode="links" aria-pressed="true">Links</button>
+                <button type="button" data-mode="search" aria-pressed="false">Zoeken</button>
+                <button type="button" data-mode="keywords" aria-pressed="false">keywords.txt</button>
+              </div>
+              <div class="label-pick" id="labelPick">
+                <button type="button" class="pill-btn" id="labelBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="labelMenu"
+                  title="De actie in de video, bijv. unscrewing. Video's komen in een map met deze naam.">
+                  <svg class="i" viewBox="0 0 24 24"><path d="M3 12V5a2 2 0 0 1 2-2h7l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/></svg>
+                  <span id="labelTxt">Geen label</span>
+                  <svg class="i chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="label-menu" id="labelMenu" hidden>
+                  <div class="label-new">
+                    <input type="text" id="labelSearch" placeholder="Zoek of maak een label" aria-label="Zoek of maak een label" autocomplete="off" spellcheck="false">
+                    <button type="button" class="plus-btn" id="labelAdd" aria-label="Nieuw label maken" title="Nieuw label maken"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+                  </div>
+                  <div class="label-list" id="labelList" role="listbox" aria-label="Labels"></div>
+                </div>
+              </div>
+              <label class="pill" id="countPill" hidden title="Hoeveel video's per zoekterm">Aantal <input type="number" class="num" id="count" value="10" min="1"></label>
+              <span class="spacer"></span>
+              <button class="ghost" type="button" id="settingsBtn" aria-expanded="false" aria-controls="settings" aria-label="Instellingen" title="Instellingen (resolutie, fps, clips, frames…)"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button>
+              <button class="ghost" type="button" id="previewBtn" hidden><svg class="i" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Preview</button>
+              <button class="send" type="button" id="sendBtn" aria-label="Starten"><svg class="i" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+            </div>
+          </div>
+          <div class="hint" id="hint"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ONTDUBBELEN ================= -->
+    <section class="page" id="page-dedup" hidden aria-label="Unieke frames">
+      <div class="scroll"><div class="column">
+        <div class="page-head"><h1 class="serif">Unieke frames</h1>
+          <p>Houd alleen frames over die echt verschillen.</p></div>
+        <div class="card stack">
+          <label class="field"><span>Datamap</span>
+            <div class="with-btn"><input type="text" id="d_data" class="text-input" value="data"><button class="ghost" data-pick="d_data" type="button">Bladeren</button></div></label>
+          <div class="field"><span>Hoe streng</span>
+            <div class="range-wrap"><input type="range" id="d_threshold" min="0" max="24" value="10" aria-label="Hoe streng"><div class="range-desc" id="d_desc"></div></div></div>
+          <div class="field"><span>Vergelijk met</span>
+            <div class="options" role="radiogroup" aria-label="Vergelijk met">
+              <label class="option"><input type="radio" name="d_scope" value="all" checked><div>Alle frames</div></label>
+              <label class="option"><input type="radio" name="d_scope" value="label"><div>Zelfde label</div></label>
+              <label class="option"><input type="radio" name="d_scope" value="video"><div>Zelfde video</div></label>
+            </div></div>
+          <label class="switch"><input type="checkbox" id="d_extract"> Eerst frames uit video's halen</label>
+          <div class="sub" id="d_extractSub"><label class="field narrow"><span>Per seconde</span><input type="number" id="d_extract_fps" value="2" min="0.5" step="0.5"></label></div>
+          <details class="help"><summary>Hoe werkt het?</summary>
+            <p>Elk frame krijgt een vingerafdruk van hoe het eruitziet. Lijkt een frame te veel op een eerder frame, dan valt het af. Zwarte frames vallen ook af. De originelen blijven staan. Unieke frames komen in <code class="k">frames_unique</code>.</p></details>
+          <div class="notice" id="d_notice" hidden role="status"><span id="d_noticeTxt"></span><button class="btn" type="button" id="d_go" data-nav="collect" hidden>Naar verzamelen</button></div>
+          <div class="actions"><button class="btn primary" id="d_start" data-start="dedup">Start</button></div>
+        </div>
+        <div class="feed" id="feed-dedup" style="margin-top:24px"></div>
+      </div></div>
+    </section>
+
+    <!-- ================= SPLITSEN ================= -->
+    <section class="page" id="page-split" hidden aria-label="Splitsen">
+      <div class="scroll"><div class="column">
+        <div class="page-head"><h1 class="serif">Splitsen</h1>
+          <p>Verdeel clips over train, validation en test. Clips uit een video blijven bij elkaar.</p></div>
+        <div class="card stack">
+          <label class="field"><span>Datamap</span>
+            <div class="with-btn"><input type="text" id="s_data" class="text-input" value="data"><button class="ghost" data-pick="s_data" type="button">Bladeren</button></div></label>
+          <div class="grid">
+            <label class="field"><span>Train</span><input type="number" id="s_train" value="0.7" min="0" max="1" step="0.05"></label>
+            <label class="field"><span>Validation</span><input type="number" id="s_val" value="0.15" min="0" max="1" step="0.05"></label>
+            <label class="field"><span>Test</span><input type="number" id="s_test" value="0.15" min="0" max="1" step="0.05"></label>
+            <label class="field"><span>Seed</span><input type="number" id="s_seed" value="42" min="0"></label>
+          </div>
+          <div class="sumline" id="s_sum"></div>
+          <label class="switch"><input type="checkbox" id="s_copy"> Ook kopiëren naar mappen</label>
+          <div class="actions"><button class="btn primary" data-start="split">Start</button></div>
+        </div>
+        <div class="feed" id="feed-split" style="margin-top:24px"></div>
+      </div></div>
+    </section>
+
+    <!-- ================= OVERZICHT ================= -->
+    <section class="page" id="page-overview" hidden aria-label="Overzicht">
+      <div class="scroll"><div class="column">
+        <div class="page-head"><h1 class="serif">Overzicht</h1><p>Wat je hebt verzameld, per label.</p></div>
+        <div class="row" style="margin-bottom:14px">
+          <label class="pill">Map <input type="text" id="o_data" value="data"></label>
+          <button class="ghost" id="o_refresh" type="button">Vernieuwen</button>
+          <span class="spacer"></span>
+          <button class="ghost" type="button" data-open="o_data">Map openen</button>
+        </div>
+        <div id="o_body"></div>
+      </div></div>
+    </section>
+
+    <!-- ================= ZOEKTERMEN ================= -->
+    <section class="page" id="page-keywords" hidden aria-label="Zoektermen en links">
+      <div class="scroll"><div class="column">
+        <div class="page-head"><h1 class="serif">Zoektermen</h1>
+          <p id="k_help"></p></div>
+        <div class="row" style="margin-bottom:10px">
+          <div class="seg" role="group" aria-label="Bestand">
+            <button type="button" data-file="keywords.txt" aria-pressed="true">keywords.txt</button>
+            <button type="button" data-file="links.txt" aria-pressed="false">links.txt</button>
+          </div>
+          <span class="spacer"></span>
+          <span class="small muted" id="k_state"></span>
+          <button class="btn primary" id="k_save" type="button">Opslaan</button>
+        </div>
+        <textarea class="editor" id="k_text" spellcheck="false" aria-label="Inhoud van het bestand"></textarea>
+      </div></div>
+    </section>
+    <!-- ================= BIBLIOTHEEK ================= -->
+    <section class="page" id="page-library" hidden aria-label="Bibliotheek">
+      <div class="scroll" id="libScroll"><div class="column" style="max-width:1080px">
+        <div class="page-head"><h1 class="serif">Bibliotheek</h1><p>Bekijk je video's en frames.</p></div>
+        <div class="lib-bar">
+          <div class="seg" role="group" aria-label="Wat bekijken">
+            <button type="button" data-lib="videos" aria-pressed="true">Video's</button>
+            <button type="button" data-lib="frames" aria-pressed="false">Frames</button>
+            <button type="button" data-lib="unique" aria-pressed="false">Unieke frames</button>
+          </div>
+          <select id="libLabel" aria-label="Label"></select>
+          <span class="spacer"></span>
+          <label class="pill">Map <input type="text" id="b_data" value="data"></label>
+          <button class="ghost" type="button" id="libOpen"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Map openen</button>
+        </div>
+        <div class="lib-count" id="libCount"></div>
+        <div id="libGrid"></div>
+        <div class="more" id="libMore" hidden><button class="btn" type="button">Meer laden</button></div>
+      </div></div>
+    </section>
+
+    <!-- ================= HULP ================= -->
+    <section class="page" id="page-help" hidden aria-label="Hulp">
+      <div class="scroll"><div class="column">
+        <div class="page-head"><h1 class="serif">Hulp</h1><p>Zo maak je in vier stappen een dataset.</p></div>
+        <div class="flow">
+          <div class="card"><h3><span class="num">1</span>Verzamelen</h3><p>Plak links of zoek op een woord. De app downloadt de video's en maakt ze allemaal even groot.</p><button class="btn" data-nav="collect" type="button">Begin hier</button></div>
+          <div class="card"><h3><span class="num">2</span>Bekijken</h3><p>Kijk of de video's kloppen. Gooi slechte video's weg in de map.</p><button class="btn" data-nav="library" type="button">Bibliotheek</button></div>
+          <div class="card"><h3><span class="num">3</span>Unieke frames</h3><p>Haal losse beelden uit de video's en houd alleen beelden over die verschillen.</p><button class="btn" data-nav="dedup" type="button">Unieke frames</button></div>
+          <div class="card"><h3><span class="num">4</span>Splitsen</h3><p>Verdeel alles in train, validation en test om een model te trainen.</p><button class="btn" data-nav="split" type="button">Splitsen</button></div>
+        </div>
+        <h2 class="section-title">Woorden</h2>
+        <dl class="words">
+          <dt>Label</dt><dd>De actie in de video, bijv. unscrewing. Elk label krijgt een eigen map.</dd>
+          <dt>Preview</dt><dd>Laat zien wat er gedownload zou worden. Er wordt nog niets gedownload.</dd>
+          <dt>Resolutie</dt><dd>De grootte van het beeld, bijv. 1280x720.</dd>
+          <dt>FPS</dt><dd>Hoeveel beelden per seconde de video heeft.</dd>
+          <dt>Frame</dt><dd>Een los beeld uit een video.</dd>
+          <dt>Clip</dt><dd>Een kort stuk van een video, bijv. 10 seconden.</dd>
+          <dt>Splitsen</dt><dd>Train is om te leren. Validation en test zijn om te controleren.</dd>
+        </dl>
+        <h2 class="section-title">Handig</h2>
+        <div class="card stack">
+          <div class="row"><div style="flex:1"><b>Snelkoppeling op bureaublad</b><div class="muted small">Start de app voortaan vanaf je bureaublad.</div></div>
+            <button class="btn" type="button" id="shortcutBtn">Maken</button></div>
+          <div class="row"><div style="flex:1"><b>Sneltoetsen</b><div class="muted small">Ctrl+Enter = starten. Esc = viewer sluiten. Pijltjes = volgende of vorige.</div></div></div>
+        </div>
+      </div></div>
+    </section>
+  </main>
+</div>
+<dialog class="viewer" id="viewer" aria-label="Bekijken">
+  <div class="viewer-box">
+    <div class="viewer-media" id="vMedia"></div>
+    <div class="viewer-foot">
+      <button class="btn icon-only" type="button" id="vPrev" aria-label="Vorige" title="Vorige"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+      <button class="btn icon-only" type="button" id="vNext" aria-label="Volgende" title="Volgende"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+      <div class="info"><b id="vTitle"></b><span id="vMeta"></span></div>
+      <button class="btn danger" type="button" id="vReject" title="Video uit je dataset halen">Afwijzen</button>
+      <button class="btn" type="button" id="vReveal">Toon in map</button>
+      <button class="btn" type="button" id="vClose">Sluiten</button>
+    </div>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="alert"></div>
+<div class="sr-only" id="sr" aria-live="polite"></div>
+
+<script>
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const tidy = s => String(s ?? "").trim().replace(/\s{2,}/g, ", ");
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+const ICON = {
+  film: '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>',
+  send: '<svg class="i" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+  stop: '<svg class="i" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/></svg>',
+  play: '<svg class="i" viewBox="0 0 24 24"><path d="M7 5v14l11-7z"/></svg>',
+  search: '<svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  copy: '<svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',
+};
+const STEP_ICON = { ok: "✓", fail: "✗", warn: "!", skip: "»", filter: "–", down: "↓", conv: "⟳", frames: "▦", search: "⌕", info: "i" };
+
+let api = null;
+const S = { cursor: 0, jobs: new Map(), page: "collect", mode: "links", running: false, runningJob: 0, pendingPage: null, pendingParams: null, file: "keywords.txt", dirty: false };
+
+/* ---------------------------------------------------------------- helpers */
+function toast(msg, kind) {
+  const t = $("#toast"); t.textContent = msg; t.className = "toast show" + (kind === "error" ? " error" : "");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.className = "toast", 3800);
+}
+function announce(msg) { const s = $("#sr"); s.textContent = ""; setTimeout(() => s.textContent = msg, 30); }
+function thresholdText(v) {
+  v = +v;
+  if (v === 0) return "Alleen identieke frames weg";
+  if (v <= 4) return "Heel licht, bijna alles blijft";
+  if (v <= 7) return "Licht, ongeveer 70% blijft";
+  if (v <= 11) return "Normaal, ongeveer 40% blijft";
+  if (v <= 15) return "Streng, ongeveer 30% blijft";
+  return "Heel streng, weinig blijft";
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); }
+  catch { const ta = el("textarea"); ta.value = t; document.body.append(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+  toast("Commando gekopieerd");
+}
+
+/* ---------------------------------------------------------------- navigation */
+function go(page) {
+  S.page = page;
+  $$(".page").forEach(p => p.hidden = p.id !== "page-" + page);
+  $$(".sidebar [data-nav]").forEach(b => b.setAttribute("aria-current", b.dataset.nav === page ? "page" : "false"));
+  if (page === "overview") loadOverview();
+  if (page === "keywords") loadFile(S.file);
+  if (page === "library") loadLibrary(true);
+  if (page === "dedup") checkDedup();
+  if (page === "collect") setTimeout(() => $("#input").focus({ preventScroll: true }), 30);
+}
+
+/* Scroll alleen binnen de lijst met taken, nooit het hele venster. */
+function scrollToJob(job) {
+  requestAnimationFrame(() => {
+    const sc = job.root.closest(".scroll"); if (!sc) return;
+    const top = job.root.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 16;
+    sc.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    job.root.classList.add("flash"); setTimeout(() => job.root.classList.remove("flash"), 1400);
+  });
+}
+$$("[data-nav]").forEach(b => b.addEventListener("click", () => go(b.dataset.nav)));
+
+/* ---------------------------------------------------------------- theme & size */
+const root = document.documentElement;
+function applyTheme(t) {
+  $$("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === t)));
+  store.set("theme", t);
+  if (root.dataset.palette === "custom") return;   // bij Aangepast bepaalt Helderheid licht of donker
+  if (t === "system") root.removeAttribute("data-theme"); else root.dataset.theme = t;
+}
+
+/* ---------- Aangepast thema: het hele palet wordt berekend uit 4 schuifjes ---------- */
+const T_DEFAULT = { h: 40, s: 18, b: 96, c: 60 };
+let T = Object.assign({}, T_DEFAULT, store.get("customTheme", {}));
+const CUSTOM_PROPS = ["--bg", "--side", "--surface", "--bubble", "--text", "--muted", "--faint", "--border", "--hover",
+  "--active", "--track", "--scroll", "--pal-accent", "--pal-accent-2", "--on-accent", "--chev", "--t-h"];
+const hsl = (h, s, l) => `hsl(${Math.round(h)} ${(+s).toFixed(1)}% ${Math.max(0, Math.min(100, l)).toFixed(1)}%)`;
+function syncThemeSliders() { $("#tHue").value = T.h; $("#tSat").value = T.s; $("#tBri").value = T.b; $("#tCon").value = T.c; }
+function renderCustomTheme() {
+  const { P, dark } = customPalette();
+  Object.entries(P).forEach(([k, v]) => root.style.setProperty(k, v));
+  root.dataset.theme = dark ? "dark" : "light";   // zodat statuskleuren en accenten bij licht/donker passen
+  syncThemeSliders(); updateCustomPrev(P);
+}
+/* Het voorbeeld bij "Aangepast" toont altijd je eigen kleuren (achtergrond, rand en accent). */
+function updateCustomPrev(P = customPalette().P) {
+  const prev = $("#customPrev");
+  prev.style.background = P["--bg"]; prev.style.borderColor = P["--border"];
+  $("i", prev).style.background = P["--pal-accent"];
+}
+function customPalette() {
+  const { h, s, b, c } = T;
+  const bgL = 7 + b * 0.91;                  // helderheid: 7% (bijna zwart) tot 98% (bijna wit)
+  const dark = bgL < 52;
+  const d = dark ? 1 : -1;                   // richting waarin vlakken zich van de achtergrond onderscheiden
+  const textL = dark ? Math.min(100, 72 + c * 0.28) : Math.max(0, 32 - c * 0.32);
+  const toward = (l, t) => l + (bgL - l) * t;
+  const ts = s * 0.35;
+  const P = {
+    "--bg": hsl(h, s, bgL),
+    "--side": hsl(h, s, bgL - 3),
+    "--surface": hsl(h, s * 0.8, dark ? bgL + 5 : Math.min(100, bgL + 3)),
+    "--bubble": hsl(h, s, bgL + d * 7),
+    "--hover": hsl(h, s, bgL + d * 4.5),
+    "--active": hsl(h, s, bgL + d * 8),
+    "--track": hsl(h, s, bgL + d * 7),
+    "--border": hsl(h, s, bgL + d * (8 + c * 0.14)),
+    "--scroll": hsl(h, s, bgL + d * (16 + c * 0.1)),
+    "--text": hsl(h, ts, textL),
+    "--muted": hsl(h, ts, toward(textL, 0.42)),
+    "--faint": hsl(h, ts, toward(textL, 0.6)),
+    "--pal-accent": hsl(h, 58, dark ? 66 : 44),
+    "--pal-accent-2": hsl(h, 60, dark ? 74 : 36),
+    "--on-accent": dark ? hsl(h, 20, 10) : "#FFFFFF",
+    "--t-h": String(h),
+  };
+  const stroke = encodeURIComponent(P["--muted"]);
+  P["--chev"] = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='${stroke}' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`;
+  return { P, dark };
+}
+[["tHue", "h"], ["tSat", "s"], ["tBri", "b"], ["tCon", "c"]].forEach(([id, k]) => $("#" + id).addEventListener("input", e => {
+  T[k] = +e.target.value; store.set("customTheme", T);
+  if (root.dataset.palette !== "custom") applyPalette("custom"); else renderCustomTheme();
+}));
+$("#tReset").onclick = () => { T = Object.assign({}, T_DEFAULT); store.set("customTheme", T); renderCustomTheme(); };
+syncThemeSliders(); updateCustomPrev();
+function applySize(s) {
+  root.dataset.size = s;
+  $$("[data-size-btn]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.sizeBtn === +s)));
+  store.set("size", s);
+}
+function applyAccent(a) {
+  if (a) root.dataset.accent = a; else root.removeAttribute("data-accent");
+  $$("[data-accent-btn]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.accentBtn === a)));
+  $("#customAccent").hidden = a !== "custom";
+  store.set("accent", a);
+}
+/* Eigen kleur via schuifjes: tint en felheid */
+function applyCustom(h, s) {
+  root.style.setProperty("--custom-h", h); root.style.setProperty("--custom-s", s + "%");
+  $("#hue").value = h; $("#sat").value = s;
+  store.set("customColor", { h: +h, s: +s });
+}
+$("#hue").addEventListener("input", e => { if (root.dataset.accent !== "custom") applyAccent("custom"); applyCustom(e.target.value, $("#sat").value); });
+$("#sat").addEventListener("input", e => { if (root.dataset.accent !== "custom") applyAccent("custom"); applyCustom($("#hue").value, e.target.value); });
+{ const c = store.get("customColor", { h: 200, s: 60 }); applyCustom(c.h, c.s); }
+$$("[data-theme-btn]").forEach(b => b.onclick = () => applyTheme(b.dataset.themeBtn));
+$$("[data-size-btn]").forEach(b => b.onclick = () => applySize(+b.dataset.sizeBtn));
+$$("[data-accent-btn]").forEach(b => b.onclick = () => applyAccent(b.dataset.accentBtn));
+function applyPalette(p) {
+  if (p) root.dataset.palette = p; else root.removeAttribute("data-palette");
+  $$("[data-palette-btn]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.paletteBtn === p)));
+  store.set("palette", p);
+  $("#themeSliders").hidden = p !== "custom";
+  $("#modeGroup").hidden = p === "custom";
+  if (p === "custom") renderCustomTheme();
+  else { CUSTOM_PROPS.forEach(n => root.style.removeProperty(n)); applyTheme(store.get("theme", "system")); }
+}
+$$("[data-palette-btn]").forEach(b => b.onclick = () => applyPalette(b.dataset.paletteBtn));
+applyPalette(store.get("palette", ""));
+function togglePop(open, byKeyboard = false) {
+  const pop = $("#viewPop"); open = open ?? pop.hidden;
+  pop.hidden = !open; $("#viewBtn").setAttribute("aria-expanded", String(open));
+  // alleen bij openen met het toetsenbord de focus erin zetten (anders een extra rand)
+  if (open && byKeyboard) $("[aria-pressed='true'], [aria-checked='true']", pop)?.focus();
+}
+$("#viewBtn").onclick = e => { e.stopPropagation(); togglePop(undefined, e.detail === 0); };
+document.addEventListener("click", e => { if (!$("#viewPop").hidden && !e.target.closest("#viewPop")) togglePop(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#viewPop").hidden) { togglePop(false); $("#viewBtn").focus(); } });
+{ // standaard is grijs (ook voor oude keuzes "Thema" en "Terracotta")
+  const a = store.get("accent", "graphite");
+  applyAccent(!a || a === "terracotta" ? "graphite" : a);
+}
+applyTheme(store.get("theme", "system")); applySize(+store.get("size", 0));
+
+/* ---------------------------------------------------------------- getalvelden */
+/* Elk getalveld krijgt eigen op/neer-knopjes in de stijl van de app. Ingedrukt houden
+   telt door. Met het toetsenbord werken de pijltjestoetsen in het veld zelf. */
+function enhanceNumber(inp) {
+  const wrap = el("span", "num-wrap"); inp.replaceWith(wrap); wrap.append(inp);
+  const box = el("span", "num-step");
+  const change = dir => {
+    dir > 0 ? inp.stepUp() : inp.stepDown();
+    inp.dispatchEvent(new Event("input", { bubbles: true }));
+    inp.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  const make = (dir, label, path) => {
+    const b = el("button", "num-btn"); b.type = "button"; b.tabIndex = -1;
+    b.setAttribute("aria-label", label); b.title = label;
+    b.innerHTML = `<svg viewBox="0 0 24 24"><path d="${path}"/></svg>`;
+    let delay, repeat;
+    const stop = () => { clearTimeout(delay); clearInterval(repeat); };
+    b.addEventListener("pointerdown", e => {
+      e.preventDefault(); change(dir);
+      delay = setTimeout(() => { repeat = setInterval(() => change(dir), 70); }, 400);
+    });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(t => b.addEventListener(t, stop));
+    return b;
+  };
+  box.append(make(1, "Hoger", "m6 15 6-6 6 6"), make(-1, "Lager", "m6 9 6 6 6-6"));
+  wrap.append(box);
+}
+$$('input[type="number"]').forEach(enhanceNumber);
+
+/* ---------------------------------------------------------------- collect: settings */
+const SETTING_IDS = ["resolution", "fps", "fit", "max_duration", "min_duration", "no_audio", "clip", "clip_length", "frames", "frame_fps", "dedup", "dedup_threshold", "output", "count"];
+function readSettings() {
+  const o = {};
+  for (const id of SETTING_IDS) { const e = $("#" + id); o[id] = e.type === "checkbox" ? e.checked : e.value; }
+  if (o.resolution === "custom") o.resolution = $("#resCustom").value.trim() || "1280x720";
+  return o;
+}
+function loadSettings() {
+  const o = store.get("settings", {});
+  for (const id of SETTING_IDS) {
+    const e = $("#" + id); if (o[id] === undefined) continue;
+    if (e.type === "checkbox") e.checked = !!o[id];
+    else if (id === "resolution") {
+      const known = [...e.options].some(op => op.value === o[id]);
+      e.value = known ? o[id] : "custom"; if (!known) $("#resCustom").value = o[id];
+    } else e.value = o[id];
+  }
+}
+function syncSettings() {
+  $("#resCustom").hidden = $("#resolution").value !== "custom";
+  $("#clipSub").hidden = !$("#clip").checked;
+  $("#framesSub").hidden = !$("#frames").checked;
+  $("#dedupSub").hidden = !$("#dedup").checked;
+  $("#dedupDesc").textContent = thresholdText($("#dedup_threshold").value);
+  const s = readSettings();
+  const parts = [s.resolution, `${s.fps || 30} fps`];
+  if (s.clip) parts.push(`clips ${s.clip_length || 10}s`);
+  if (s.frames) parts.push(s.dedup ? "unieke frames" : "frames");
+  parts.push("map " + (s.output || "data"));
+  $("#hint").textContent = parts.join(", ");
+  store.set("settings", s);
+}
+$("#settings").addEventListener("input", syncSettings);
+$("#settings").addEventListener("change", syncSettings);
+$("#count").addEventListener("input", syncSettings);
+$("#settingsBtn").onclick = () => {
+  const s = $("#settings"); s.hidden = !s.hidden;
+  $("#settingsBtn").setAttribute("aria-expanded", String(!s.hidden));
+  $("#page-collect").classList.toggle("settings-open", !s.hidden);
+};
+
+/* ---------------------------------------------------------------- collect: mode */
+const PLACEHOLDER = {
+  links: "Plak links, een per regel",
+  search: "Typ zoektermen, een per regel",
+};
+function setMode(m) {
+  S.mode = m; store.set("mode", m);
+  $$("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
+  $("#input").hidden = m === "keywords"; $("#kwBox").hidden = m !== "keywords";
+  $("#countPill").hidden = m === "links"; $("#previewBtn").hidden = m === "links";
+  if (m !== "keywords") $("#input").placeholder = PLACEHOLDER[m];
+  if (m === "keywords") countKeywords();
+  renderLabelBtn();
+  updateSend();
+}
+
+/* ---------------------------------------------------------------- label-kiezer */
+const LB = { all: [], custom: store.get("customLabels", []), active: 0, opts: [] };
+S.label = store.get("label", "");
+const normLabel = s => s.trim().toLowerCase().replace(/[^\p{L}\p{N}_-]+/gu, "_").replace(/^_+|_+$/g, "").slice(0, 40);
+async function loadLabels() {
+  try { LB.all = await api.labels($("#output").value || "data"); } catch { LB.all = []; }
+  if (!$("#labelMenu").hidden) renderLabelMenu();
+}
+function renderLabelBtn() {
+  $("#labelTxt").textContent = S.label || (S.mode === "search" ? "Label: automatisch" : "Geen label");
+  $("#labelBtn").classList.toggle("set", !!S.label);
+  $("#labelPick").hidden = S.mode === "keywords";   // in keywords.txt staan de labels al
+}
+function setLabel(l) {
+  S.label = l; store.set("label", l);
+  if (l && !LB.all.includes(l) && !LB.custom.includes(l)) { LB.custom.push(l); store.set("customLabels", LB.custom); }
+  renderLabelBtn(); closeLabelMenu(); $("#labelBtn").focus();
+}
+function renderLabelMenu() {
+  const n = normLabel($("#labelSearch").value), list = $("#labelList");
+  list.innerHTML = ""; LB.opts = [];
+  const known = [...new Set([...LB.all, ...LB.custom])].sort();
+  const add = (value, text, cls, removable) => {
+    const o = el("button", "opt " + (cls || "")); o.type = "button"; o.setAttribute("role", "option");
+    const chosen = cls !== "new" && value === S.label;
+    o.setAttribute("aria-selected", String(chosen));
+    o.append(el("span", "check", chosen ? "✓" : ""), el("span", "name", text));
+    if (removable) {
+      const x = el("span", "del", "×"); x.title = "Weghalen uit de lijst"; x.setAttribute("aria-label", "Label " + value + " weghalen");
+      x.onclick = ev => { ev.stopPropagation(); LB.custom = LB.custom.filter(c => c !== value); store.set("customLabels", LB.custom); if (S.label === value) { S.label = ""; store.set("label", ""); renderLabelBtn(); } renderLabelMenu(); };
+      o.append(x);
+    }
+    o.onclick = () => setLabel(value);
+    list.append(o); LB.opts.push(o);
+  };
+  if (n && !known.includes(n)) add(n, "Nieuw label: " + n, "new");
+  if (!n) add("", S.mode === "search" ? "Geen label (zoekterm wordt label)" : "Geen label");
+  const match = known.filter(l => !n || l.includes(n));
+  match.forEach(l => add(l, l, "", LB.custom.includes(l) && !LB.all.includes(l)));
+  if (!known.length && !n) list.append(el("div", "label-empty", "Typ een naam om een label te maken."));
+  LB.active = 0; highlightOpt();
+}
+function highlightOpt() {
+  LB.opts.forEach((o, i) => o.classList.toggle("active", i === LB.active));
+  const o = LB.opts[LB.active], list = $("#labelList");
+  if (o) { if (o.offsetTop < list.scrollTop) list.scrollTop = o.offsetTop; else if (o.offsetTop + o.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = o.offsetTop + o.offsetHeight - list.clientHeight; }
+}
+function openLabelMenu() {
+  $("#labelMenu").hidden = false; $("#labelBtn").setAttribute("aria-expanded", "true");
+  $("#labelSearch").value = ""; $("#labelSearch").placeholder = "Zoek of maak een label";
+  renderLabelMenu(); loadLabels(); $("#labelSearch").focus();
+}
+function closeLabelMenu() { $("#labelMenu").hidden = true; $("#labelBtn").setAttribute("aria-expanded", "false"); }
+$("#labelBtn").onclick = e => { e.stopPropagation(); $("#labelMenu").hidden ? openLabelMenu() : closeLabelMenu(); };
+$("#labelSearch").addEventListener("input", renderLabelMenu);
+$("#labelAdd").onclick = () => {
+  const n = normLabel($("#labelSearch").value);
+  if (!n) { $("#labelSearch").placeholder = "Typ een naam en druk op +"; $("#labelSearch").focus(); return; }
+  setLabel(n); toast("Label " + n + " gemaakt");
+};
+$("#labelSearch").addEventListener("keydown", e => {
+  if (e.key === "ArrowDown") { e.preventDefault(); LB.active = Math.min(LB.opts.length - 1, LB.active + 1); highlightOpt(); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); LB.active = Math.max(0, LB.active - 1); highlightOpt(); }
+  else if (e.key === "Enter") { e.preventDefault(); LB.opts[LB.active]?.click(); }
+  else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeLabelMenu(); $("#labelBtn").focus(); }
+});
+document.addEventListener("click", e => { if (!$("#labelMenu").hidden && !e.target.closest("#labelPick")) closeLabelMenu(); });
+$$("[data-mode]").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+async function countKeywords() {
+  try { const t = await api.read_text("keywords.txt"); const n = t.split("\n").filter(l => l.trim() && !l.trim().startsWith("#")).length; $("#kwCount").textContent = `(${n})`; } catch {}
+}
+const input = $("#input");
+input.addEventListener("input", () => { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 220) + "px"; updateSend(); });
+input.addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); startCollect(false); } });
+function updateSend() {
+  const b = $("#sendBtn");
+  if (S.running) { b.className = "send stop"; b.innerHTML = ICON.stop; b.disabled = false; b.setAttribute("aria-label", "Stoppen"); b.title = "Stoppen"; return; }
+  b.className = "send"; b.innerHTML = ICON.send; b.setAttribute("aria-label", "Starten"); b.title = "Starten (Ctrl+Enter)";
+  b.disabled = S.mode !== "keywords" && !input.value.trim();
+}
+$("#sendBtn").onclick = () => S.running ? api.cancel() : startCollect(false);
+$("#previewBtn").onclick = () => startCollect(true);
+
+function collectParams(dry) { return Object.assign(readSettings(), { mode: S.mode, text: input.value, dry_run: dry, label: S.mode === "keywords" ? "" : S.label }); }
+async function startCollect(dry) {
+  if (await startJob("collect", collectParams(dry), "collect")) {
+    input.value = ""; input.dispatchEvent(new Event("input"));  // invoerveld leeg na starten
+  }
+}
+
+const SUGGESTIONS = ["laptop teardown remove battery", "disconnect ribbon cable connector laptop", "smartphone teardown removing screws"];
+SUGGESTIONS.forEach(s => { const b = el("button", "chip-btn"); b.innerHTML = ICON.search; b.append(s); b.onclick = () => { setMode("search"); input.value = s; input.dispatchEvent(new Event("input")); input.focus(); }; $("#suggest").append(b); });
+
+/* ---------------------------------------------------------------- jobs */
+async function startJob(kind, params, page) {
+  if (S.running) { toast("Er loopt al een taak.", "error"); return false; }
+  S.pendingPage = page; S.pendingParams = { kind, params };
+  let r;
+  try { r = await api.start(kind, params); } catch (e) { r = { ok: false, error: String(e) }; }
+  if (!r.ok) { toast(r.error || "Starten mislukt", "error"); announce(r.error || "Starten mislukt"); return false; }
+  S.running = true; updateSend(); updateStartButtons();
+  return true;
+}
+
+function createJob(ev) {
+  const page = S.pendingPage || "collect", feed = $("#feed-" + page);
+  const job = { id: ev.job, page, title: ev.title, kind: ev.kind, command: ev.command, params: S.pendingParams, status: "running", steps: null, nSteps: 0 };
+  S.pendingPage = null; S.pendingParams = null;
+  const root = el("article", "job"); root.id = "job-" + ev.job; root.setAttribute("aria-label", ev.title);
+  const user = el("div", "msg-user"); user.append(el("div", "title", ev.title));
+  const bot = el("div", "msg-bot"); const av = el("div", "avatar"); av.innerHTML = ICON.film; av.setAttribute("aria-hidden", "true");
+  const body = el("div", "bot-body");
+  const badge = el("span", "badge running", "Bezig");
+  const prog = el("div", "progress"); prog.innerHTML = '<div class="p-top"><span class="p-label">Starten</span><span class="p-pct"></span></div><div class="bar indet"><div class="fill"></div></div><div class="p-extra"></div>';
+  const steps = el("div", "steps"); const actions = el("div", "actions");
+  const stop = el("button", "btn"); stop.innerHTML = ICON.stop; stop.append("Stoppen"); stop.onclick = () => api.cancel();
+  if (page !== "collect") actions.append(stop);  // op Verzamelen zit de stopknop al in het invoerveld
+  body.append(badge, prog, steps, actions); bot.append(av, body); root.append(user, bot);
+  feed.append(root);
+  Object.assign(job, { root, badge, prog, steps, actions, stop });
+  S.jobs.set(ev.job, job);
+  if (page === "collect") $("#page-collect").classList.remove("empty");
+  addRecent(job); scrollDown(job);
+  announce("Gestart: " + ev.title);
+}
+
+function scrollDown(job) {
+  const sc = job.root.closest(".scroll"); if (!sc) return;
+  const near = sc.scrollHeight - sc.scrollTop - sc.clientHeight < 160;
+  if (near || job._first !== true) { sc.scrollTop = sc.scrollHeight; job._first = true; }
+}
+
+/* Een preview-regel maken (ook gebruikt voor vervangers die later worden gevonden). */
+function previewRow(job, ev) {
+  (job.previewKeys ||= new Set()).add(ev.key);
+  const kind = ev.mark === "+" ? "plus" : ev.mark === "x" ? "x" : "res";
+  const row = el("div", "pv " + kind);
+  row.append(el("span", "ico", kind === "plus" ? "+" : kind === "x" ? "×" : ""), el("span", "d", ev.duration), el("span", "t", ev.title));
+  row.children[2].title = ev.title;
+  if (ev.reason) row.append(el("span", "why", ev.reason.replace(/\s*\(.*\)\s*$/, "")));
+  else if (kind === "plus" && ev.key) row.append(rejectButton(job, row, ev));
+  return row;
+}
+
+/* Afwijzen in de preview: komt op de afwijslijst en er wordt meteen een vervanger gezocht. */
+function rejectButton(job, row, ev) {
+  const P = (job.params && job.params.params) || {};
+  const data = P.output || "data";
+  const b = el("button", "rej"); b.type = "button";
+  const label = rejected => {
+    b.innerHTML = rejected
+      ? '<svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Terugzetten'
+      : '<svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>Afwijzen';
+    b.setAttribute("aria-label", (rejected ? "Terugzetten: " : "Afwijzen: ") + ev.title);
+  };
+  label(false);
+  let replaced = false, failedRow = null;   // per regel maar één keer een vervanger zoeken
+  b.onclick = async () => {
+    if (b.disabled) return;
+    const undo = row.classList.contains("rejected");
+    try { undo ? await api.unreject(data, ev.key) : await api.reject(data, ev.key, ev.title); }
+    catch { toast("Dat lukte niet", "error"); return; }
+    row.classList.toggle("rejected", !undo);
+    row.children[0].textContent = undo ? "+" : "×";
+    label(!undo);
+    if (undo || !ev.query || replaced) return;   // al een vervanger: niet opnieuw zoeken
+
+    // meteen verder zoeken naar een vervanger, direct onder de afgewezen regel
+    replaced = true; b.disabled = true;
+    if (failedRow) { failedRow.remove(); failedRow = null; }
+    const wait = el("div", "pv searching");
+    wait.append(el("span", "ico", ""), el("span", "d", ""), el("span", "t", "Zoekt een andere video..."));
+    row.after(wait);
+    let r;
+    try { r = await api.find_replacement(P, ev.query, [...job.previewKeys]); } catch (e) { r = { ok: false, error: String(e) }; }
+    b.disabled = false;
+    if (!r.ok) { replaced = false; failedRow = wait; }   // zoeken mislukt: later mag het opnieuw
+    if (r.ok && r.item) {
+      wait.replaceWith(previewRow(job, { mark: "+", duration: r.item.duration, title: r.item.title, key: r.item.key, query: r.item.query }));
+      announce("Nieuwe video gevonden: " + r.item.title);
+    } else {
+      wait.classList.add("none");
+      wait.children[2].textContent = r.ok ? "Geen andere video gevonden" : "Zoeken mislukt";
+    }
+  };
+  return b;
+}
+
+/* Regels die niets toevoegen in de app (staan al in de titel of als knop). */
+const SKIP_LINE = /^(\d+ taak|Dry run klaar|Manifest:|Clips:|Nieuw per label)/;
+
+function addStep(job, ev) {
+  if (job.nSteps++ > 1500) return;
+  let row;
+  if (ev.type === "header") {
+    const t = ev.text.trim();
+    if (/^Taak 1\/1/.test(t) || t === "Klaar") return;
+    const m = t.match(/^Taak (\d+)\/(\d+): \S+\s*(?:\[(.+)\])?/);
+    row = el("div", "step-h serif", m ? `${m[3] || "Taak"} (${m[1]} van ${m[2]})` : t);
+    job.multi = true;
+  } else if (ev.type === "preview") {                   // preview-regel, met afwijsknop
+    row = previewRow(job, ev);
+  } else if (ev.type === "status") {
+    if (ev.kind === "info" && /^(unieke frames|rapport):/.test(ev.text)) return;
+    if (ev.kind === "search") { if (!job.multi) return; ev = Object.assign({}, ev, { text: ev.text.split(/\s{2,}/)[0] }); }
+    row = el("div", "step k-" + ev.kind);
+    row.append(el("span", "ico", STEP_ICON[ev.kind] || "•"), el("span", "sr-only", ev.label + ": "), el("span", "txt", cap(tidy(ev.text))));
+    if (["ok", "fail", "warn"].includes(ev.kind) && job.page === S.page) announce(ev.label + ": " + ev.text);
+  } else {
+    const text = ev.text, t = text.trim();
+    if (!t || SKIP_LINE.test(t)) return;
+    const pv = text.match(/^\s*([+x])?\s+(\d+:\d{2}(?::\d{2})?|\?:\?\?)\s{2}(.*)$/);
+    if (pv) {                                   // preview: + downloaden, x gefilterd
+      let title = pv[3], why = "";
+      const w = title.match(/^(.*?)\s+\[(.+)\]\s*$/);
+      if (w) { title = w[1]; why = w[2].replace(/\s*\(.*\)\s*$/, ""); }
+      const kind = pv[1] === "+" ? "plus" : pv[1] === "x" ? "x" : "res";
+      row = el("div", "pv " + kind);
+      row.append(el("span", "ico", kind === "plus" ? "+" : kind === "x" ? "×" : ""), el("span", "d", pv[2]), el("span", "t", title.trim()));
+      row.lastChild.title = title.trim();
+      if (why) row.append(el("span", "why", why));
+    } else if (/gelukt.+mislukt/.test(t)) {     // samenvatting: alleen wat niet 0 is
+      row = el("div", "note", t.split(/\s{2,}/).filter(p => !/^0 /.test(p)).join(", "));
+    } else if (/zouden gedownload worden/.test(t)) {
+      row = el("div", "note", t.replace(/\s*\(.*\)\s*$/, "").replace(/\s{2,}/g, " "));
+    } else if (/\S {3,}\S.* {3,}\S/.test(t)) {  // tabel (bijv. splitsen)
+      row = el("div", "logline", text);
+    } else if (/^\s{2}\S/.test(text) && t.length < 160 && !t.includes("Traceback")) {
+      const [title, ...meta] = t.split(/\s{2,}/);  // videotitel + duur
+      row = el("div", "step-title", title);
+      if (meta.length) row.append(el("span", "meta", meta.join(", ").replace(/[()]/g, "")));
+    } else if (/^\S/.test(text) && t.length < 160) {
+      row = el("div", "note", tidy(t));
+    } else {
+      row = el("div", "logline", text);
+    }
+  }
+  job.steps.append(row); scrollDown(job);
+}
+
+function finishJob(job, ev) {
+  job.status = ev.cancelled ? "cancelled" : ev.ok ? "ok" : "fail";
+  job.badge.className = "badge " + job.status;
+  job.badge.textContent = { ok: "✓ Klaar", fail: "✗ Mislukt", cancelled: "Gestopt" }[job.status];
+  job.prog.hidden = true;
+  if (job.status !== "ok") job.steps.append(el("div", "result " + job.status, ev.message || "Er ging iets mis."));
+  job.actions.innerHTML = "";
+  const P = (job.params && job.params.params) || {};
+  const isPreview = !!P.dry_run, out = P.output || P.data;
+  if (isPreview && job.status === "ok") {
+    const runBtn = el("button", "btn primary"); runBtn.innerHTML = ICON.play; runBtn.append("Nu downloaden");
+    runBtn.onclick = () => startJob("collect", Object.assign({}, P, { dry_run: false }), job.page);
+    job.actions.append(runBtn);
+    const again = el("button", "btn", "Preview opnieuw");
+    again.title = "Opnieuw zoeken, zonder de afgewezen video's";
+    again.onclick = () => startJob("collect", Object.assign({}, P, { dry_run: true }), job.page);
+    job.actions.append(again);
+  }
+  if (out && !isPreview && job.status === "ok" && job.kind !== "split") {
+    const unique = job.kind === "dedup" || (P.frames && P.dedup);
+    const b = el("button", "btn primary", "Bekijken in bibliotheek");
+    b.onclick = () => openLibrary(out, unique ? "unique" : "videos"); job.actions.append(b);
+  }
+  if (out && !isPreview && job.status === "ok") {
+    const ov = el("button", "btn", "Overzicht"); ov.onclick = () => { $("#o_data").value = out; go("overview"); }; job.actions.append(ov);
+  }
+  if (job.command) {
+    const c = el("button", "btn icon-only"); c.innerHTML = ICON.copy; c.title = "Commando kopiëren"; c.setAttribute("aria-label", "Commando kopiëren");
+    c.onclick = () => copyText(job.command); job.actions.append(c);
+  }
+  updateRecent(job); scrollDown(job);
+  const msg = (job.status === "ok" ? "Klaar: " : job.status === "cancelled" ? "Gestopt: " : "Mislukt: ") + job.title;
+  announce(msg); if (job.page !== S.page || document.hidden) toast(msg, job.status === "fail" ? "error" : "");
+}
+
+function renderProgress(r) {
+  const job = S.jobs.get(r.job), ss = $("#sideStatus");
+  if (!r.running || !job || job.status !== "running") { ss.classList.remove("show"); return; }
+  const p = r.progress, bar = $(".bar", job.prog), fill = $(".fill", job.prog);
+  job.prog.hidden = false;
+  if (p) {
+    $(".p-label", job.prog).textContent = p.label;
+    $(".p-extra", job.prog).textContent = tidy(p.extra);
+    if (p.frac == null) { bar.classList.add("indet"); fill.style.width = ""; $(".p-pct", job.prog).textContent = ""; }
+    else { bar.classList.remove("indet"); fill.style.width = (p.frac * 100).toFixed(1) + "%"; $(".p-pct", job.prog).textContent = Math.round(p.frac * 100) + "%"; }
+  } else {
+    $(".p-label", job.prog).textContent = "Bezig"; $(".p-extra", job.prog).textContent = ""; $(".p-pct", job.prog).textContent = "";
+    bar.classList.add("indet"); fill.style.width = "";
+  }
+  ss.classList.toggle("show", job.page !== S.page);  // alleen tonen als de taak niet in beeld is
+  $("#ssLabel").textContent = p ? p.label : "Bezig";
+  $("#ssPct").textContent = p && p.frac != null ? Math.round(p.frac * 100) + "%" : "";
+  $("#ssFill").style.width = p && p.frac != null ? (p.frac * 100) + "%" : "100%";
+}
+
+function addRecent(job) {
+  const box = $("#recent"); $(".empty", box)?.remove();
+  const b = el("button"); b.append(el("span", "dot running"), el("span", "t", job.title)); b.title = job.title;
+  b.onclick = () => { go(job.page); scrollToJob(job); };
+  job.recent = b; box.prepend(b);
+}
+function updateRecent(job) { $(".dot", job.recent).className = "dot " + job.status; }
+
+function handle(ev) {
+  if (ev.type === "job_start") return createJob(ev);
+  const job = S.jobs.get(ev.job); if (!job) return;
+  if (ev.type === "job_end") return finishJob(job, ev);
+  addStep(job, ev);
+}
+
+let lastRunning = false;
+async function pollLoop() {
+  let r = null;
+  try {
+    r = await api.poll(S.cursor);
+    S.cursor = r.cursor;
+    for (const ev of r.events) handle(ev);
+    const changed = S.running !== r.running;
+    S.running = r.running; S.runningJob = r.job;
+    renderProgress(r);
+    if (changed) { updateSend(); updateStartButtons(); }
+    if (lastRunning && !r.running && S.page === "overview") loadOverview();
+    if (lastRunning && !r.running && S.page === "dedup") checkDedup();
+    if (lastRunning && !r.running) loadLabels();   // nieuwe labelmappen meenemen
+    lastRunning = r.running;
+  } catch (e) { console.error(e); }
+  setTimeout(pollLoop, r && r.running ? 200 : 800);
+}
+function updateStartButtons() {
+  $$("[data-start]").forEach(b => {
+    const blocked = b.dataset.start === "dedup" && S.dedupBlocked;
+    b.disabled = S.running || blocked;
+    b.title = S.running ? "Er loopt al een taak" : blocked ? "Download eerst video's" : "";
+  });
+}
+
+/* ---------------------------------------------------------------- dedup page */
+/* Unieke frames kan pas als er video's (of frames) zijn. */
+async function checkDedup() {
+  let o; try { o = await api.overview($("#d_data").value || "data"); } catch { return; }
+  const t = o.totals || {}, note = $("#d_notice"), txt = $("#d_noticeTxt");
+  S.dedupBlocked = !(t.videos > 0 || t.frames > 0);
+  $("#d_go").hidden = !S.dedupBlocked;
+  if (S.dedupBlocked) {
+    note.hidden = false; txt.textContent = "Download eerst video's. Daarna kun je hier unieke frames maken.";
+  } else if (!t.frames) {
+    note.hidden = false; txt.textContent = "Er zijn nog geen frames. Die worden eerst uit je video's gehaald.";
+    $("#d_extract").checked = true; dSync();
+  } else note.hidden = true;
+  updateStartButtons();
+}
+$("#d_data").addEventListener("change", checkDedup);
+const dSync = () => { $("#d_desc").textContent = thresholdText($("#d_threshold").value); $("#d_extractSub").hidden = !$("#d_extract").checked; };
+$("#page-dedup").addEventListener("input", dSync);
+$$("[data-start]").forEach(b => b.addEventListener("click", () => {
+  if (b.dataset.start === "dedup") startJob("dedup", { data: $("#d_data").value, threshold: $("#d_threshold").value, scope: $("input[name=d_scope]:checked").value, extract: $("#d_extract").checked, extract_fps: $("#d_extract_fps").value }, "dedup");
+  if (b.dataset.start === "split") startJob("split", { data: $("#s_data").value, train: $("#s_train").value, val: $("#s_val").value, test: $("#s_test").value, seed: $("#s_seed").value, copy: $("#s_copy").checked }, "split");
+}));
+
+/* ---------------------------------------------------------------- split page */
+const sSync = () => {
+  const t = +$("#s_train").value + +$("#s_val").value + +$("#s_test").value, line = $("#s_sum");
+  line.textContent = Math.abs(t - 1) < 0.001 ? "Samen 100%" : `Samen ${(t * 100).toFixed(0)}%. Wordt naar 100% geschaald.`;
+  line.className = "sumline" + (Math.abs(t - 1) < 0.001 ? "" : " bad");
+};
+$("#page-split").addEventListener("input", sSync);
+
+/* ---------------------------------------------------------------- pickers / open */
+$$("[data-pick]").forEach(b => b.addEventListener("click", async () => { const p = await api.pick_folder(); if (p) { const i = $("#" + b.dataset.pick); i.value = p; i.dispatchEvent(new Event("input", { bubbles: true })); } }));
+$$("[data-open]").forEach(b => b.addEventListener("click", async () => { if (!await api.open_path($("#" + b.dataset.open).value)) toast("Map bestaat (nog) niet", "error"); }));
+
+/* ---------------------------------------------------------------- overview */
+async function loadOverview() {
+  const body = $("#o_body"), data = $("#o_data").value || "data";
+  let o; try { o = await api.overview(data); } catch (e) { body.textContent = "Kon overzicht niet laden: " + e; return; }
+  body.innerHTML = "";
+  if (!o.exists || !o.labels.length) {
+    const c = el("div", "card"); c.append(el("p", "muted", o.exists ? "Nog niets verzameld in deze map." : `De map "${data}" bestaat nog niet.`));
+    const b = el("button", "btn primary", "Begin met verzamelen"); b.onclick = () => go("collect"); c.append(b); body.append(c); return;
+  }
+  const stats = el("div", "stats");
+  [["videos", "video's"], ["clips", "clips"], ["frames", "frames"], ["unique", "unieke frames"]].forEach(([k, l]) => {
+    const s = el("div", "stat"); s.append(el("div", "n", o.totals[k].toLocaleString("nl-NL")), el("div", "l", l)); stats.append(s);
+  });
+  body.append(stats);
+  const card = el("div", "card"); const tbl = el("table");
+  tbl.innerHTML = "<thead><tr><th>Label</th><th>Video's</th><th>Clips</th><th>Frames</th><th>Uniek</th></tr></thead>";
+  const tb = el("tbody");
+  o.labels.forEach(r => { const tr = el("tr"); [r.label, r.videos, r.clips, r.frames, r.unique].forEach(v => tr.append(el("td", null, String(v)))); tb.append(tr); });
+  const tf = el("tfoot"), tr = el("tr"); ["Totaal", o.totals.videos, o.totals.clips, o.totals.frames, o.totals.unique].forEach(v => tr.append(el("td", null, String(v)))); tf.append(tr);
+  tbl.append(tb, tf); card.append(tbl); body.append(card);
+  try {
+    const th = await api.thumbnails(data, 6);
+    if (th.length) {
+      const c = el("div", "card");
+      const head = el("div", "row thumbs-head");
+      head.append(el("h3", "serif", "Voorbeelden"), el("span", "spacer"));
+      const all = el("button", "ghost", "Alles bekijken");
+      all.onclick = () => openLibrary(data, o.totals.unique ? "unique" : "frames"); head.append(all);
+      const g = el("div", "thumbs");
+      th.slice(0, 6).forEach(t => { const img = el("img"); img.src = t.src; img.alt = "Frame" + (t.label ? " uit " + t.label : ""); g.append(img); });
+      c.append(head, g); body.append(c);
+    }
+  } catch {}
+}
+$("#o_refresh").onclick = loadOverview;
+
+/* ---------------------------------------------------------------- keywords editor */
+async function loadFile(name) {
+  if (S.dirty && !confirm("Niet-opgeslagen wijzigingen weggooien?")) return;
+  S.file = name; S.dirty = false;
+  $$("[data-file]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.file === name)));
+  $("#k_help").textContent = name === "keywords.txt" ? "Een zoekterm per regel:  label | zoekterm | aantal" : "Een link per regel. Label ervoor mag:  label | link";
+  try { $("#k_text").value = await api.read_text(name); $("#k_state").textContent = ""; } catch (e) { toast(String(e), "error"); }
+}
+$$("[data-file]").forEach(b => b.addEventListener("click", () => loadFile(b.dataset.file)));
+$("#k_text").addEventListener("input", () => { S.dirty = true; $("#k_state").textContent = "Niet opgeslagen"; });
+async function saveFile() { try { await api.save_text(S.file, $("#k_text").value); S.dirty = false; $("#k_state").textContent = "Opgeslagen ✓"; toast(S.file + " opgeslagen"); countKeywords(); } catch (e) { toast(String(e), "error"); } }
+$("#k_save").onclick = saveFile;
+$("#k_text").addEventListener("keydown", e => { if (e.key === "s" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); saveFile(); } });
+
+/* ---------------------------------------------------------------- bibliotheek */
+const L = { kind: "videos", label: "", items: [], total: 0, loading: false, idx: 0, req: 0 };
+const PLAY = '<span><svg viewBox="0 0 24 24"><path d="M7 5v14l11-7z"/></svg></span>';
+const lazyVideo = new IntersectionObserver(entries => entries.forEach(e => {
+  if (e.isIntersecting && !e.target.src) { e.target.src = e.target.dataset.src + "#t=1"; lazyVideo.unobserve(e.target); }
+}), { rootMargin: "200px" });
+
+function openLibrary(data, kind) {
+  $("#b_data").value = data || "data"; L.kind = kind || "videos"; L.label = "";
+  go("library");
+}
+$$("[data-lib]").forEach(b => b.addEventListener("click", () => { L.kind = b.dataset.lib; L.label = ""; loadLibrary(true); }));
+$("#libLabel").addEventListener("change", e => { L.label = e.target.value; loadLibrary(true); });
+$("#b_data").addEventListener("change", () => loadLibrary(true));
+$("#libOpen").onclick = async () => { if (!await api.open_path($("#b_data").value || "data")) toast("Deze map bestaat nog niet", "error"); };
+$("#libMore button").onclick = () => loadLibrary(false);
+
+async function loadLibrary(reset) {
+  // Een nieuw tabblad/label gaat altijd voor. Een antwoord van een oudere aanvraag
+  // wordt genegeerd, zodat je nooit de inhoud van het vorige tabblad ziet.
+  if (!reset && L.loading) return;
+  const req = reset ? ++L.req : L.req;
+  L.loading = true;
+  $$("[data-lib]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lib === L.kind)));
+  const grid = $("#libGrid");
+  if (reset) { L.items = []; grid.innerHTML = ""; $("#libScroll").scrollTop = 0; }
+  let r;
+  try { r = await api.library($("#b_data").value || "data", L.kind, L.label, L.items.length, L.kind === "videos" ? 24 : 120); }
+  catch (e) { if (req === L.req) { L.loading = false; toast("Kon de bibliotheek niet laden", "error"); } return; }
+  if (req !== L.req) return;                 // intussen een ander tabblad gekozen
+  L.loading = false; L.total = r.total;
+
+  const sel = $("#libLabel"); sel.innerHTML = "";
+  const all = r.labels.reduce((n, x) => n + x.count, 0);
+  sel.append(new Option(`Alle labels (${all})`, ""));
+  r.labels.forEach(x => sel.append(new Option(`${x.label || "zonder label"} (${x.count})`, x.label)));
+  sel.value = L.label; sel.hidden = r.labels.length < 2;
+
+  const word = { videos: "video's", frames: "frames", unique: "unieke frames" }[L.kind];
+  if (!r.exists || !r.total) {
+    $("#libCount").textContent = ""; $("#libMore").hidden = true;
+    const box = el("div", "empty-state");
+    box.append(el("h2", null, `Nog geen ${word}`));
+    const tip = { videos: "Verzamel eerst een paar video's.",
+                  frames: "Ga naar verzamelen en zet Frames opslaan aan.",
+                  unique: "Maak ze bij Unieke frames." }[L.kind];
+    box.append(el("p", null, tip));
+    const acts = el("div", "empty-actions");
+    const b = el("button", "btn primary", L.kind === "unique" ? "Naar Unieke frames" : "Naar verzamelen");
+    b.onclick = () => {
+      if (L.kind === "unique") return go("dedup");
+      go("collect");
+      if (L.kind === "frames") {             // frames alvast aanzetten en instellingen tonen
+        $("#frames").checked = true; syncSettings();
+        if ($("#settings").hidden) $("#settingsBtn").click();
+        const s = $("#settings"), f = $("#frames").closest(".switch");   // alleen het paneel scrollen
+        s.scrollTop += f.getBoundingClientRect().top - s.getBoundingClientRect().top - 40;
+      }
+    };
+    acts.append(b);
+    if (L.kind === "frames") {               // al video's? dan kun je ook frames uit die video's halen
+      const b2 = el("button", "btn", "Uit mijn video's halen");
+      b2.onclick = () => go("dedup");          // checkDedup zet "Eerst frames uit video's halen" zelf aan
+      acts.append(b2);
+    }
+    box.append(acts);
+    grid.append(box); return;
+  }
+  let g = $(".vgrid, .fgrid", grid);
+  if (!g) { g = el("div", L.kind === "videos" ? "vgrid" : "fgrid"); grid.append(g); }
+  const start = L.items.length;
+  r.items.forEach((it, i) => {
+    L.items.push(it);
+    const t = el("button", "tile"); t.type = "button"; t.setAttribute("aria-label", `${it.name}, ${it.meta || it.label}`);
+    const media = el("div", "media");
+    if (L.kind === "videos") {
+      const v = el("video"); v.muted = true; v.preload = "metadata"; v.dataset.src = it.url; lazyVideo.observe(v);
+      const p = el("div", "play"); p.innerHTML = PLAY; media.append(v, p);
+    } else {
+      const img = el("img"); img.loading = "lazy"; img.src = it.url; img.alt = ""; media.append(img);
+    }
+    t.append(media);
+    if (L.kind === "videos") { t.append(el("div", "t", it.name)); t.append(el("div", "m", [it.label, it.meta].filter(Boolean).join(", "))); }
+    t.title = it.name + (it.meta ? ", " + it.meta : "");
+    t.onclick = () => openViewer(start + i);
+    g.append(t);
+  });
+  $("#libCount").textContent = `${L.total.toLocaleString("nl-NL")} ${word}` + (L.items.length < L.total ? `, ${L.items.length} getoond` : "");
+  $("#libMore").hidden = L.items.length >= L.total;
+}
+
+/* ---------------------------------------------------------------- viewer */
+/* Eén vast <img> en één vaste <video>. Een nieuw beeld wordt pas getoond als het
+   volledig geladen is, dus er is nooit een leeg tussenbeeld (geen geflikker). */
+const vImg = el("img"), vVid = el("video");
+vVid.controls = true; vVid.autoplay = true; vVid.playsInline = true;
+/* Op Linux kan het venster vaak geen H.264 afspelen. Dan openen we de video in de
+   videospeler van het systeem. */
+const CAN_PLAY = vVid.canPlayType('video/mp4; codecs="avc1.64001f"') !== "";
+const vExt = el("div", "empty-state"), vExtBtn = el("button", "btn primary", "Openen in videospeler");
+vExtBtn.type = "button";
+vExtBtn.onclick = async () => { if (!await api.open_path(L.items[L.idx].path)) toast("Openen mislukt", "error"); };
+vExt.append(el("p", null, "Dit venster kan de video niet zelf afspelen."), vExtBtn);
+const preload = new Map();
+function preloadImg(url) {
+  if (!url || preload.has(url)) return preload.get(url);
+  const im = new Image(); im.src = url;
+  const p = im.decode().catch(() => {}); preload.set(url, p);
+  if (preload.size > 40) preload.delete(preload.keys().next().value);
+  return p;
+}
+function openViewer(i) {
+  const d = $("#viewer"); L.idx = i;
+  $("#vMedia").replaceChildren(L.kind !== "videos" ? vImg : CAN_PLAY ? vVid : vExt);
+  showItem();
+  if (!d.open) d.showModal();
+}
+let showToken = 0;
+async function showItem() {
+  const it = L.items[L.idx]; if (!it) return;
+  const token = ++showToken;
+  $("#vTitle").textContent = it.name;
+  $("#vMeta").textContent = [it.label, it.meta, `${L.idx + 1} van ${L.total}`].filter(Boolean).join(", ");
+  $("#vPrev").disabled = L.idx === 0;
+  $("#vNext").disabled = L.idx >= L.items.length - 1 && L.items.length >= L.total;
+  $("#vReject").hidden = !(L.kind === "videos" && it.key);
+  if (L.kind === "videos") {
+    if (CAN_PLAY && vVid.dataset.url !== it.url) { vVid.dataset.url = it.url; vVid.src = it.url; }
+    return;
+  }
+  vImg.alt = it.name;
+  // vooruit laden in de richting waarin je bladert
+  for (let k = 1; k <= 8; k++) { const j = L.idx + lastDir * k; if (L.items[j]) preloadImg(L.items[j].url); }
+  if (L.items[L.idx - lastDir]) preloadImg(L.items[L.idx - lastDir].url);
+  await preloadImg(it.url);
+  if (token !== showToken) return;           // intussen al verder gebladerd
+  vImg.src = it.url;
+}
+let stepping = false, lastStep = 0, holdStart = 0, lastDir = 1;
+async function step(dir) {
+  if (stepping) return;
+  lastDir = dir;
+  const n = L.idx + dir; if (n < 0) return;
+  stepping = true;
+  try {
+    if (n >= L.items.length) { if (L.items.length >= L.total) return; await loadLibrary(false); }
+    L.idx = Math.min(n, L.items.length - 1); showItem();
+  } finally { stepping = false; }
+}
+$("#vPrev").onclick = () => step(-1);
+$("#vNext").onclick = () => step(1);
+$("#vClose").onclick = () => $("#viewer").close();
+$("#vReveal").onclick = () => api.reveal(L.items[L.idx].path);
+$("#vReject").onclick = async () => {
+  const it = L.items[L.idx]; if (!it || !it.key) return;
+  const n = L.items.filter(x => x.key === it.key).length;
+  const msg = `Deze video afwijzen?\n\n${it.name}\n\n` + (n > 1 ? `Alle ${n} clips van deze video` : "De video") +
+    " en de frames gaan naar de map afgewezen. Bij zoeken wordt hij voortaan overgeslagen.";
+  if (!confirm(msg)) return;
+  vVid.pause();
+  const r = await api.reject_video($("#b_data").value || "data", it.key, it.name);
+  if (!r.ok) { toast(r.error || "Afwijzen mislukt", "error"); return; }
+  $("#viewer").close();
+  toast("Video afgewezen");
+  await loadLibrary(true);
+};
+$("#viewer").addEventListener("close", () => {
+  vVid.pause(); vVid.removeAttribute("src"); vVid.dataset.url = ""; vVid.load();
+  // selectie in het raster op het laatst bekeken frame zetten
+  setTimeout(() => {
+    const t = $$("#libGrid .tile")[L.idx], sc = $("#libScroll"); if (!t) return;
+    t.focus({ preventScroll: true });
+    const r = t.getBoundingClientRect(), s = sc.getBoundingClientRect();
+    if (r.top < s.top || r.bottom > s.bottom) sc.scrollTop += r.top - s.top - s.height / 2 + r.height / 2;
+  }, 0);
+});
+$("#viewer").addEventListener("click", e => { if (e.target.id === "viewer") e.target.close(); });
+document.addEventListener("keydown", e => {
+  if (!$("#viewer").open || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
+  if (e.target.closest && e.target.closest("video")) return;     // pijltjes in de videospeler = spoelen
+  e.preventDefault();
+  const dir = e.key === "ArrowRight" ? 1 : -1;
+  const now = performance.now();
+  if (!e.repeat || dir !== lastDir) holdStart = now;               // nieuwe druk of andere richting
+  const held = now - holdStart;
+  const gap = held < 350 ? 110 : held < 1000 ? 55 : 25;            // ingedrukt houden: steeds sneller
+  if (e.repeat && now - lastStep < gap) return;
+  lastStep = now;
+  const btn = dir > 0 ? $("#vNext") : $("#vPrev");                 // highlight volgt de richting
+  if (!btn.disabled) btn.focus({ preventScroll: true });
+  step(dir);
+});
+/* In het raster: pijltjes verplaatsen alleen de focus, Enter opent. */
+$("#libGrid").addEventListener("keydown", e => {
+  if (!["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown"].includes(e.key)) return;
+  const tiles = $$("#libGrid .tile"), i = tiles.indexOf(document.activeElement); if (i < 0) return;
+  e.preventDefault();
+  const cols = Math.max(1, Math.round(tiles[0].parentElement.clientWidth / tiles[0].clientWidth));
+  const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key];
+  tiles[Math.min(tiles.length - 1, Math.max(0, i + d))].focus();
+});
+
+/* ---------------------------------------------------------------- hulp */
+$("#shortcutBtn").onclick = async () => {
+  const r = await api.make_shortcut();
+  toast(r.ok ? r.message : "Maken mislukt", r.ok ? "" : "error");
+};
+
+/* ---------------------------------------------------------------- boot */
+let booted = false;
+function boot(a) {
+  if (booted) return; booted = true; api = a;
+  loadSettings(); syncSettings(); dSync(); sSync();
+  $("#b_data").value = $("#output").value || "data";
+  setMode(store.get("mode", "links")); go("collect"); pollLoop(); loadLabels();
+  if (a.__demo) a.__demo();
+}
+if (window.pywebview && window.pywebview.api && window.pywebview.api.poll) boot(window.pywebview.api);
+window.addEventListener("pywebviewready", () => boot(window.pywebview.api));
+// Alleen in een gewone browser (geen pywebview) de voorbeeld-API gebruiken. In de app
+// wachten we op Python, ook als dat langer dan 1,5 seconde duurt (trage pc).
+setTimeout(() => { if (!booted && !window.pywebview) boot(mockApi()); }, 1500);
+
+/* Voorbeeld-API zodat de pagina ook in een gewone browser te bekijken is (zonder Python). */
+function mockApi() {
+  let ev = [], prog = null, running = false, job = 0;
+  const push = e => { e.job = job; ev.push(e); };
+  const m = {
+    poll: async c => ({ events: ev.slice(c), cursor: ev.length, progress: prog, running, job }),
+    start: async (kind, p) => {
+      job++; running = true;
+      push({ type: "job_start", title: p.dry_run ? "Preview: laptop remove ram stick" : "Zoeken: laptop remove ram stick", kind, time: "10:42", command: 'python collect.py -s "laptop remove ram stick" -n 2 -o data' });
+      push({ type: "log", text: "1 taak/taken  640x360, 15 fps, pad  -> data" });
+      push({ type: "header", text: "Taak 1/1: zoekterm  [removing_component]" });
+      push({ type: "status", kind: "search", label: "ZOEKEN", text: '"laptop remove ram stick"  label: removing_component, doel: 2' });
+      push({ type: "log", text: "  How to properly remove and place back the Ram sticks?  (1:35)  video 1 van 2" });
+      push({ type: "status", kind: "down", label: "DOWNLOAD", text: "gedownload  4.2 MB in 1s" });
+      push({ type: "status", kind: "conv", label: "OMZETTEN", text: "640x360 @ 15 fps (pad), 1 video  in 3s" });
+      push({ type: "status", kind: "frames", label: "FRAMES", text: "190 frames opgeslagen  in 1s" });
+      push({ type: "status", kind: "ok", label: "OK", text: "klaar  videos/removing_component/" });
+      push({ type: "log", text: "  How to install memory in a laptop PC - Kingston Technology  (2:05)  video 2 van 2" });
+      push({ type: "status", kind: "down", label: "DOWNLOAD", text: "gedownload  6.8 MB in 2s" });
+      if (p.dry_run) {
+        ev.splice(ev.length - 7);
+        [["+", "2:05", "How to install memory in a laptop PC - Kingston Technology", ""], ["x", "8:02", "How to UPGRADE your Laptop (RAM, SSD, WiFi Card, etc.) Step-by-step", "te lang (482s > 200s)"],
+         ["x", "7:43", "How to Replace RAM/Memory in a Laptop Computer", "afgewezen"], ["+", "1:35", "How to properly remove and place back the Ram sticks?", ""]]
+          .forEach(([s, d, t, w], i) => push({ type: "preview", mark: s, duration: d, title: t, key: "Youtube:demo" + i, reason: w, query: "laptop remove ram stick" }));
+        push({ type: "log", text: "  2 van 2 zouden gedownload worden  (+ = downloaden, x = gefilterd, niets = reserve)" });
+        push({ type: "log", text: "Dry run klaar, er is niets gedownload." });
+        running = false; push({ type: "job_end", ok: true, cancelled: false, message: "" });
+        return { ok: true };
+      }
+      prog = { label: "Omzetten", frac: 0.46, extra: "0:57 / 2:05  nog 0:17" };
+      return { ok: true };
+    },
+    cancel: async () => { running = false; prog = null; push({ type: "job_end", ok: false, cancelled: true, message: "Gestopt." }); return true; },
+    overview: async () => ({ exists: true, path: "data", totals: { videos: 4, clips: 47, frames: 462, unique: 201 }, labels: [{ label: "removing_component", videos: 2, clips: 22, frames: 215, unique: 96 }, { label: "unscrewing", videos: 2, clips: 25, frames: 247, unique: 105 }] }),
+    thumbnails: async () => Array.from({ length: 6 }, (_, i) => ({ label: "", src: "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='320' height='180'><rect width='100%' height='100%' fill='hsl(${i * 50} 30% 60%)'/></svg>`) })),
+    read_text: async n => n === "keywords.txt" ? "# label | zoekterm | aantal\nunscrewing | laptop disassembly unscrewing screws | 10\n" : "", save_text: async () => true,
+    pick_folder: async () => "", pick_file: async () => "", open_path: async () => true, reveal: async () => true,
+    make_shortcut: async () => ({ ok: true, message: "Snelkoppeling staat op je bureaublad" }),
+    reject: async () => true, unreject: async () => true, reject_video: async () => ({ ok: true }),
+    find_replacement: async () => { window.__finds = (window.__finds || 0) + 1; await new Promise(r => setTimeout(r, 400)); return { ok: true, item: { key: "Youtube:new", title: "Laptop RAM upgrade in 60 seconds", duration: "1:02", query: "x" } }; },
+    labels: async () => ["disconnecting_cable", "positioning_product", "removing_component", "tool_change", "unscrewing"],
+    library: async (d, kind, label, offset, limit) => {
+      const hue = i => `hsl(${(i * 37) % 360} 35% 62%)`;
+      const svg = (i, w, h) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'><rect width='100%' height='100%' fill='${hue(i)}'/></svg>`);
+      const total = location.hash.includes("empty") ? 0 : kind === "videos" ? 8 : 40;
+      const items = Array.from({ length: Math.min(limit, total - offset) }, (_, k) => { const i = offset + k; return { url: svg(i, 320, kind === "videos" ? 180 : 320), path: "", name: ["How to properly remove and place back the Ram sticks?", "How to install memory in a laptop PC"][i % 2], meta: kind === "videos" ? "clip " + (i + 1) : "frame " + (i + 1), label: i % 2 ? "unscrewing" : "removing_component" }; });
+      return { exists: true, folder: "data", total, items, labels: [{ label: "removing_component", count: total / 2 }, { label: "unscrewing", count: total / 2 }] };
+    },
+  };
+  if (location.hash.includes("light")) applyTheme("light");
+  if (location.hash.startsWith("#demo")) m.__demo = () => { setMode("search"); input.value = ""; startJob("collect", collectParams(false), "collect"); };
+  if (location.hash.startsWith("#preview")) m.__demo = () => { setMode("search"); startJob("collect", collectParams(true), "collect");
+    if (location.hash.includes("reject")) setTimeout(() => $(".pv.plus .rej").click(), 1200);
+    if (location.hash.includes("toggle")) {            // test: afwijzen, terugzetten, weer afwijzen
+      const b = () => $(".pv.plus .rej");
+      setTimeout(() => b().click(), 1200); setTimeout(() => b().click(), 2000); setTimeout(() => b().click(), 2600);
+      setTimeout(() => { document.body.dataset.finds = window.__finds; document.body.dataset.rows = $$(".pv").length; }, 3600);
+    } };
+  if (location.hash.startsWith("#page-")) m.__demo = () => { go(location.hash.slice(6).replace("-light", "")); $("#d_extract").checked = true; dSync(); };
+  if (location.hash.startsWith("#frames")) m.__demo = () => { L.kind = "frames"; go("library"); };
+  if (location.hash.startsWith("#viewer")) m.__demo = () => { L.kind = "frames"; go("library"); setTimeout(() => openViewer(3), 300); };
+  if (location.hash.startsWith("#label")) m.__demo = () => { setMode("search"); setTimeout(() => { $("#labelBtn").click(); $("#labelSearch").value = "scre"; renderLabelMenu(); }, 200); };
+  if (location.hash.startsWith("#theme-")) m.__demo = () => { applyPalette(location.hash.split("-")[1]); setMode("search"); startJob("collect", collectParams(false), "collect"); setTimeout(() => togglePop(true), 300); };
+  if (location.hash.startsWith("#tune")) m.__demo = () => {
+    const [h, s, b, c] = location.hash.slice(6).split("-").map(Number); T = { h, s, b, c }; applyPalette("custom");
+    setMode("search"); startJob("collect", collectParams(false), "collect"); setTimeout(() => togglePop(true), 300); };
+  if (location.hash.startsWith("#custom")) m.__demo = () => { applyAccent("custom"); applyCustom(160, 65); setMode("search"); startJob("collect", collectParams(false), "collect"); setTimeout(() => togglePop(true), 300); };
+  if (location.hash.startsWith("#pop")) m.__demo = () => { applyAccent("blue"); $("#settingsBtn").click(); setTimeout(() => togglePop(true), 100); };
+  if (location.hash.startsWith("#hover")) m.__demo = () => { setMode("search"); $("#settingsBtn").click();
+    document.head.append(Object.assign(document.createElement("style"), { textContent: ".num-btn:first-child { background: var(--hover); color: var(--text); }" })); };
+  if (location.hash.startsWith("#count")) m.__demo = () => { setMode("search"); $("#settingsBtn").click();
+    if (location.hash.includes("test")) {               // test: 2x omhoog, 1x omlaag
+      const [up, down] = $$("#countPill .num-btn"), tap = b => { b.dispatchEvent(new PointerEvent("pointerdown")); b.dispatchEvent(new PointerEvent("pointerup")); };
+      tap(up); tap(up); tap(down);
+      document.body.dataset.count = $("#count").value; document.body.dataset.hint = $("#hint").textContent;
+    } };
+  if (location.hash === "#settings") m.__demo = () => { $("#settingsBtn").click(); $("#frames").checked = true; syncSettings(); };
+  return m;
+}
+</script>
+</body>
+</html>
