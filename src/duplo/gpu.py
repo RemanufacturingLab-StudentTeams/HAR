@@ -3,7 +3,16 @@ import contextlib
 import subprocess
 import sys
 
-CUDA_TORCH_INDEX = "https://download.pytorch.org/whl/cu130"
+from .cuda_torch_setup import (
+    DEFAULT_CUDA_INDEX,
+    driver_cuda_version,
+    nvidia_gpu_present,
+    select_index_url,
+)
+
+# De startscripts (run_common) installeren deze build al automatisch wanneer
+# nvidia-smi een NVIDIA-GPU vindt; dit is het vangnet voor directe Python-runs.
+CUDA_TORCH_INDEX = DEFAULT_CUDA_INDEX
 
 
 def cuda_available() -> bool:
@@ -22,8 +31,10 @@ def to_cuda_device(device: str) -> str:
 def ensure_cuda_torch(auto_install: bool = False) -> None:
     """Controleer CUDA-torch; installeer alleen met expliciete opt-in.
 
-    Zonder `auto_install` volgt een duidelijke fout met het installatie-
-    commando i.p.v. een ~2GB pip-install mid-run. Met
+    De startscripts (run_common) installeren CUDA-torch al automatisch zodra
+    nvidia-smi een NVIDIA-GPU vindt; deze functie is het vangnet voor directe
+    Python-runs. Zonder `auto_install` volgt een duidelijke fout met het
+    installatie-commando i.p.v. een ~2GB pip-install mid-run. Met
     `auto_install=True` (opt-in via `auto_install_torch: true` in de config)
     blijft het oude gedrag behouden.
 
@@ -41,16 +52,29 @@ def ensure_cuda_torch(auto_install: bool = False) -> None:
             "of zet 'auto_install_torch: true' in de config voor automatische "
             "installatie (download ~2 GB, kan enkele minuten duren)."
         )
+    if not nvidia_gpu_present():
+        raise SystemExit(
+            "GPU gevraagd, maar er is geen NVIDIA-GPU gevonden. Gebruik "
+            "--device cpu of controleer de NVIDIA-driver (nvidia-smi)."
+        )
+    index_url = select_index_url(driver_cuda_version())
+    if not index_url:
+        raise SystemExit(
+            "GPU gevraagd, maar de NVIDIA-driver is te oud voor de "
+            "beschikbare PyTorch CUDA-wheels. Werk de driver bij of gebruik "
+            "--device cpu."
+        )
     print("CUDA-torch niet gevonden; CUDA-build van torch wordt geinstalleerd "
           "(kan enkele minuten duren)...")
     result = subprocess.run([
         sys.executable, "-m", "pip", "install", "-U", "torch", "torchvision",
-        "--index-url", CUDA_TORCH_INDEX,
+        "--index-url", index_url,
     ])
     if result.returncode != 0 or not cuda_available():
         raise SystemExit(
             "GPU gevraagd, maar CUDA is niet beschikbaar "
-            "(installatie mislukt of geen NVIDIA-GPU aanwezig)."
+            "(installatie mislukt of de NVIDIA-driver ondersteunt deze "
+            "CUDA-build niet)."
         )
 
 

@@ -126,6 +126,15 @@ else
     "$PYTHON" -c 'import hashlib,pathlib; print(hashlib.sha256(pathlib.Path("requirements.txt").read_bytes()).hexdigest())' > "$HASH_FILE"
 fi
 
+# --- NVIDIA-GPU: automatisch de CUDA-build van torch installeren ---
+if command -v nvidia-smi >/dev/null 2>&1 && nvidia-smi -L >/dev/null 2>&1; then
+    echo "[CUDA] NVIDIA-GPU gevonden; CUDA-torch controleren..."
+    if ! "$PYTHON" src/duplo/cuda_torch_setup.py; then
+        echo "Waarschuwing: CUDA-torch kon niet worden geinstalleerd." >&2
+        echo "De bestaande torch-build blijft behouden; gebruik eventueel --device cpu." >&2
+    fi
+fi
+
 echo "[3/3] Imports verifieren..."
 if ! "$PYTHON" -c "import cv2, numpy, pandas, torch, yaml, tqdm; print('Alle vereiste imports zijn beschikbaar.')"; then
     echo "ERROR: De Python-omgeving is niet compleet." >&2

@@ -8,9 +8,10 @@ smaken:
 
 De scripts bepalen zelf de projectmap, dus je kunt ze vanuit elke map starten.
 `run_common.bat` en `run_common.sh` regelen de gedeelde virtuele omgeving
-(`.venv`), de pip fast-check op de hash van `requirements.txt` en de
-importcontrole. Gebruik `--upgrade` om de hash-check over te slaan en de
-packages opnieuw te laten controleren.
+(`.venv`), de pip fast-check op de hash van `requirements.txt`, de automatische
+CUDA-build van torch bij een NVIDIA-GPU en de importcontrole. Gebruik
+`--upgrade` om de hash-check over te slaan en de packages opnieuw te laten
+controleren.
 
 ## Linux/macOS
 
@@ -25,11 +26,15 @@ Op Debian/Ubuntu zijn meestal deze pakketten nodig:
 sudo apt install python3 python3-venv git ffmpeg
 ```
 
-Voor CUDA zijn de PyTorch-wheels niet in `requirements.txt` opgenomen.
-Installeer eerst de juiste build, bijvoorbeeld:
+De startscripts detecteren een NVIDIA-GPU via `nvidia-smi` en installeren dan
+automatisch de CUDA-build van torch (via `src/duplo/cuda_torch_setup.py`, ~2 GB).
+De wheelindex volgt de CUDA-versie die de NVIDIA-driver ondersteunt. Op
+machines zonder NVIDIA-GPU of met `DUPLO_SKIP_CUDA_TORCH=1` blijft de
+standaard torch-build staan. Een andere index kiezen kan met
+`DUPLO_TORCH_INDEX_URL`:
 
 ```bash
-.venv/bin/pip install -U torch torchvision --index-url https://download.pytorch.org/whl/cu130
+DUPLO_TORCH_INDEX_URL=https://download.pytorch.org/whl/cu128 ./scripts/run_yolo_test.sh
 ```
 
 ## Scripts

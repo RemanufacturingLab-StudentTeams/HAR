@@ -70,8 +70,12 @@ moderngl==5.13.0
 plyfile==1.1.5
 # HaWoR's YOLO-detector vereist dill (Ultralytics installeert het anders zelf).
 dill==0.4.1
-# Voor GPU: torch CUDA-build (2.14.1+cu130) wordt NIET via requirements
-# geinstalleerd, maar via ensure_cuda_torch() met
-# --index-url https://download.pytorch.org/whl/cu130 (opt-in met
-# 'auto_install_torch: true' in de config, anders handmatig installeren).
+# Voor GPU: de startscripts detecteren een NVIDIA-GPU via nvidia-smi en
+# installeren dan automatisch de CUDA-build van torch via
+# src/duplo/cuda_torch_setup.py (--index-url
+# https://download.pytorch.org/whl/cu130; de index volgt de CUDA-versie van de
+# driver). Zonder NVIDIA-GPU of met DUPLO_SKIP_CUDA_TORCH=1 blijft de
+# standaard torch-build staan; een andere index kan met
+# DUPLO_TORCH_INDEX_URL. Bij directe Python-runs regelt
+# ensure_cuda_torch() dit via 'auto_install_torch' in de config.
 # torch==2.14.1, torchvision==0.29.1 zijn de geteste versies.

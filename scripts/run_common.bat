@@ -119,6 +119,17 @@ if "%SKIP_INSTALL%"=="1" (
     "%PYTHON%" -c "import hashlib,pathlib; print(hashlib.sha256(pathlib.Path('requirements.txt').read_bytes()).hexdigest())" > "%HASH_FILE%" 2>nul
 )
 
+rem --- NVIDIA-GPU: automatisch de CUDA-build van torch installeren ---
+nvidia-smi -L >nul 2>&1
+if not errorlevel 1 (
+    echo [CUDA] NVIDIA-GPU gevonden; CUDA-torch controleren...
+    "%PYTHON%" "src\duplo\cuda_torch_setup.py"
+    if errorlevel 1 (
+        echo Waarschuwing: CUDA-torch kon niet worden geinstalleerd.
+        echo De bestaande torch-build blijft behouden; gebruik eventueel --device cpu.
+    )
+)
+
 echo [3/3] Imports verifieren...
 "%PYTHON%" -c "import cv2, numpy, pandas, torch, yaml, tqdm; print('Alle vereiste imports zijn beschikbaar.')"
 if errorlevel 1 (

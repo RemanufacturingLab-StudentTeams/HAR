@@ -53,7 +53,7 @@ Dubbelklik op `scripts\run_yolo_test.bat` (Windows) of start vanuit de projectma
 ./scripts/run_yolo_test.sh
 ```
 
-Via `scripts/run_common.bat` (Windows) of `scripts/run_common.sh` (Linux) wordt `.venv` aangemaakt als die nog niet bestaat, worden packages uit `requirements.txt` alleen (opnieuw) geïnstalleerd als de hash is gewijzigd (met `--upgrade` sla je de hash-check over; elke `--upgrade*`-vorm werkt en wordt daarna door `duplo/cli.py` genegeerd), worden de imports gecontroleerd en wordt daarna de YOLO-test uitgevoerd op `data/Disassembly1.mp4`.
+Via `scripts/run_common.bat` (Windows) of `scripts/run_common.sh` (Linux) wordt `.venv` aangemaakt als die nog niet bestaat, worden packages uit `requirements.txt` alleen (opnieuw) geïnstalleerd als de hash is gewijzigd (met `--upgrade` sla je de hash-check over; elke `--upgrade*`-vorm werkt en wordt daarna door `duplo/cli.py` genegeerd), wordt bij een NVIDIA-GPU automatisch de CUDA-build van torch geïnstalleerd, worden de imports gecontroleerd en wordt daarna de YOLO-test uitgevoerd op `data/Disassembly1.mp4`.
 
 De eerste run downloadt automatisch het pretrained model `models/yolo26x.pt` als dat nog ontbreekt. De resultaten komen in `outputs/Disassembly1/yolo/`, met detections in `yolo_detections.csv`, voorbeeldframes als JPG-bestanden en een `yolo_debug.mp4` met de getekende bboxes en labels (uit te zetten met `save_yolo_video: false` in de config). Daarnaast schrijft de stap `yolo_summary.json` met de rekentijd per frame, zodat YOLO in `compare_models.py` als baseline meekan.
 
@@ -65,7 +65,7 @@ Een verse clone werkt zonder absolute paden of handmatige venv-setup.
 
 1. Installeer **Python 3.10 of nieuwer** (3.13 is getest) en **Git**; vink bij Python "Add python.exe to PATH" aan.
 2. Zet eventueel een video in `data/` (bijvoorbeeld `data/Disassembly1.mp4`). Staat er precies één mp4 in `data/`, dan gebruikt de pipeline die automatisch wanneer het ingestelde `video_path` niet bestaat.
-3. Dubbelklik op een `scripts\run_*_test.bat`-bestand. `scripts\run_common.bat` zoekt zelf naar `py`, `python` of `python3`, maakt zo nodig `models/`, `data/`, `outputs/` en een `.venv` aan, installeert alleen bij gewijzigde `requirements.txt` en controleert de imports.
+3. Dubbelklik op een `scripts\run_*_test.bat`-bestand. `scripts\run_common.bat` zoekt zelf naar `py`, `python` of `python3`, maakt zo nodig `models/`, `data/`, `outputs/` en een `.venv` aan, installeert alleen bij gewijzigde `requirements.txt`, installeert bij een NVIDIA-GPU automatisch de CUDA-build van torch en controleert de imports.
 
 ### Linux/macOS
 
@@ -80,14 +80,15 @@ Een verse clone werkt zonder absolute paden of handmatige venv-setup.
    ./scripts/run_yolo_test.sh
    ```
 
-`scripts/run_common.sh` zoekt naar `python3` of `python`, maakt zo nodig `models/`, `data/`, `outputs/` en een `.venv` aan, installeert alleen bij gewijzigde `requirements.txt` en controleert de imports. Een bestaande `.venv` van Windows wordt op Linux automatisch opnieuw aangemaakt (en andersom).
+`scripts/run_common.sh` zoekt naar `python3` of `python`, maakt zo nodig `models/`, `data/`, `outputs/` en een `.venv` aan, installeert alleen bij gewijzigde `requirements.txt` en controleert de imports. Een bestaande `.venv` van Windows wordt op Linux automatisch opnieuw aangemaakt (en andersom). Heeft de pc een NVIDIA-GPU, dan installeert de setup automatisch de CUDA-build van torch.
 
 `device: "auto"` in `configs/baseline.yaml` kiest een NVIDIA-GPU als CUDA beschikbaar is en valt anders terug op CPU. Zo kan dezelfde clone op een laptop zonder GPU draaien; de zwaarste modellen (VITRA, SAM3) blijven wel praktisch GPU-werk. Met `--upgrade` forceer je een volledige herinstallatie. Draai `scripts/run_unit_tests.sh` (Linux) of `scripts\run_unit_tests.bat` (Windows) voor de automatische tests zonder model of GPU.
 
-> Op Linux zijn de CUDA-wheels van PyTorch niet standaard in `requirements.txt` opgenomen. Installeer voor GPU-gebruik eerst de juiste torch-build, bijvoorbeeld:
-> ```bash
-> .venv/bin/pip install -U torch torchvision --index-url https://download.pytorch.org/whl/cu130
-> ```
+Heeft de pc een NVIDIA-GPU en is `nvidia-smi` beschikbaar, dan installeert `run_common` automatisch de CUDA-build van torch (via `src/duplo/cuda_torch_setup.py`, ~2 GB). De wheelindex volgt de CUDA-versie die de NVIDIA-driver ondersteunt. Overslaan of een andere index kiezen kan met `DUPLO_SKIP_CUDA_TORCH=1` respectievelijk `DUPLO_TORCH_INDEX_URL`, bijvoorbeeld:
+
+```bash
+DUPLO_TORCH_INDEX_URL=https://download.pytorch.org/whl/cu128 ./scripts/run_yolo_test.sh
+```
 
 ## Benchmarken per modeltaak
 
@@ -512,7 +513,7 @@ Op Linux/macOS gebruik je `.venv/bin/python` en `/` in paden, bijvoorbeeld:
 
 Zonder argument gebruiken de scripts de waarde van `device` in `configs/baseline.yaml` (daar staat `auto`: GPU als CUDA beschikbaar is, anders CPU; met `--device gpu` of `--device cpu` dwing je een keuze af).
 
-**YOLO:** bij `--device gpu` controleert het script of torch CUDA ondersteunt. Standaard volgt een foutmelding met het installatie-commando (`pip install -U torch torchvision --index-url https://download.pytorch.org/whl/cu130`); alleen met `auto_install_torch: true` in de config wordt de CUDA-build (~2 GB) automatisch geïnstalleerd. De ByteTrack-tracker draait op de CPU en heeft geen CUDA nodig; alleen de detectie gebruikt de GPU. `yolo_half` (FP16 via `quantize=16`), `yolo_fuse` en `yolo_backend: tensorrt` (opt-in `.engine`-export met fallback op `.pt`) veranderen alleen kernels, geen drempels/gewichten. `video_encoder: auto` gebruikt NVENC indien aanwezig, anders x264, anders mp4v.
+**YOLO:** bij `--device gpu` controleert het script of torch CUDA ondersteunt. De startscripts installeren de CUDA-build (~2 GB) al automatisch als `nvidia-smi` een NVIDIA-GPU vindt; bij een directe Python-run gebeurt dat alleen met `auto_install_torch: true` in de config, anders volgt een foutmelding met het installatie-commando (`pip install -U torch torchvision --index-url https://download.pytorch.org/whl/cu130`). De ByteTrack-tracker draait op de CPU en heeft geen CUDA nodig; alleen de detectie gebruikt de GPU. `yolo_half` (FP16 via `quantize=16`), `yolo_fuse` en `yolo_backend: tensorrt` (opt-in `.engine`-export met fallback op `.pt`) veranderen alleen kernels, geen drempels/gewichten. `video_encoder: auto` gebruikt NVENC indien aanwezig, anders x264, anders mp4v.
 
 **MediaPipe:** in de huidige Windows-build van mediapipe is de GPU-delegate niet beschikbaar. `--device gpu` wordt geaccepteerd, maar het script meldt dit en valt terug op CPU.
 
