@@ -120,7 +120,7 @@ class MainTest(unittest.TestCase):
             os.environ.pop("DUPLO_TORCH_INDEX_URL", None)
             self.assertEqual(cuda.main(), 0)
             install.assert_called_once_with(
-                "https://download.pytorch.org/whl/cu128")
+                "https://download.pytorch.org/whl/cu128", replace=False)
 
     def test_does_not_install_when_cuda_already_works(self):
         ready = ("2.14.1+cu130", "13.0", True)
@@ -159,7 +159,7 @@ class MainTest(unittest.TestCase):
                     cuda, "install_cuda_torch", return_value=True) as install:
             self.assertEqual(cuda.main(), 0)
             install.assert_called_once_with(
-                "https://download.pytorch.org/whl/cu128")
+                "https://download.pytorch.org/whl/cu128", replace=True)
 
     def test_too_old_driver_skips_install(self):
         with mock.patch.dict(os.environ, {}, clear=False), \
@@ -171,6 +171,38 @@ class MainTest(unittest.TestCase):
                 mock.patch.object(cuda, "install_cuda_torch") as install:
             self.assertEqual(cuda.main(), 0)
             install.assert_not_called()
+
+
+class InstallCudaTorchTest(unittest.TestCase):
+    def test_replace_uninstalls_torch_first(self):
+        with mock.patch.object(
+                cuda.subprocess, "call", side_effect=[0, 0]) as call:
+            self.assertTrue(cuda.install_cuda_torch(
+                "https://example.test/whl/cu130", replace=True))
+        self.assertEqual(call.call_count, 2)
+        uninstall = call.call_args_list[0].args[0]
+        install = call.call_args_list[1].args[0]
+        self.assertIn("uninstall", uninstall)
+        self.assertIn("torch", uninstall)
+        self.assertIn("torchvision", uninstall)
+        self.assertIn("--index-url", install)
+        self.assertEqual(install[-1], "https://example.test/whl/cu130")
+
+    def test_failed_uninstall_aborts(self):
+        with mock.patch.object(
+                cuda.subprocess, "call", return_value=1) as call:
+            self.assertFalse(cuda.install_cuda_torch(
+                "https://example.test/whl/cu130", replace=True))
+        self.assertEqual(call.call_count, 1)
+
+    def test_fresh_install_has_no_uninstall_step(self):
+        with mock.patch.object(
+                cuda.subprocess, "call", return_value=0) as call:
+            self.assertTrue(cuda.install_cuda_torch(
+                "https://example.test/whl/cu130", replace=False))
+        self.assertEqual(call.call_count, 1)
+        command = call.call_args.args[0]
+        self.assertNotIn("uninstall", command)
 
 
 class EnsureCudaTorchTest(unittest.TestCase):
@@ -193,7 +225,6 @@ class EnsureCudaTorchTest(unittest.TestCase):
             run.assert_not_called()
 
     def test_auto_install_uses_driver_compatible_index(self):
-        completed = subprocess.CompletedProcess([], 0, stdout="", stderr="")
         with mock.patch.dict(os.environ, {}, clear=False), \
                 mock.patch.object(
                     gpu_module, "cuda_available", side_effect=[False, True]), \
@@ -202,14 +233,24 @@ class EnsureCudaTorchTest(unittest.TestCase):
                 mock.patch.object(
                     gpu_module, "driver_cuda_version", return_value=(12, 8)), \
                 mock.patch.object(
-                    gpu_module.subprocess, "run",
-                    return_value=completed) as run:
+                    gpu_module, "install_cuda_torch",
+                    return_value=True) as install:
             os.environ.pop("DUPLO_TORCH_INDEX_URL", None)
             gpu_module.ensure_cuda_torch(auto_install=True)
-        command = run.call_args.args[0]
-        self.assertIn("--index-url", command)
-        self.assertEqual(
-            command[-1], "https://download.pytorch.org/whl/cu128")
+        install.assert_called_once_with(
+            "https://download.pytorch.org/whl/cu128", replace=True)
+
+
+class LauncherOrderTest(unittest.TestCase):
+    def test_cuda_setup_runs_before_requirements_install(self):
+        scripts = Path(__file__).resolve().parents[1] / "scripts"
+        for name in ("run_common.sh", "run_common.bat"):
+            text = (scripts / name).read_text(encoding="utf-8")
+            cuda_pos = text.index("cuda_torch_setup.py")
+            pip_pos = text.index("-r requirements.txt")
+            self.assertLess(
+                cuda_pos, pip_pos,
+                f"{name}: CUDA-setup moet voor de requirements-installatie")
 
 
 if __name__ == "__main__":

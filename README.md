@@ -54,7 +54,7 @@ Dubbelklik op `scripts\run_yolo_test.bat` (Windows) of start vanuit de projectma
 ./scripts/run_yolo_test.sh
 ```
 
-Via `scripts/run_common.bat` (Windows) of `scripts/run_common.sh` (Linux) wordt `.venv` aangemaakt als die nog niet bestaat, worden packages uit `requirements.txt` alleen (opnieuw) geïnstalleerd als de hash is gewijzigd (met `--upgrade` sla je de hash-check over; elke `--upgrade*`-vorm werkt en wordt daarna door `duplo/cli.py` genegeerd), wordt bij een NVIDIA-GPU automatisch de CUDA-build van torch geïnstalleerd, worden de imports gecontroleerd en wordt daarna de YOLO-test uitgevoerd op `data/Disassembly1.mp4`.
+Via `scripts/run_common.bat` (Windows) of `scripts/run_common.sh` (Linux) wordt `.venv` aangemaakt als die nog niet bestaat, wordt bij een NVIDIA-GPU eerst automatisch de CUDA-build van torch geïnstalleerd, worden packages uit `requirements.txt` alleen (opnieuw) geïnstalleerd als de hash is gewijzigd (met `--upgrade` sla je de hash-check over; elke `--upgrade*`-vorm werkt en wordt daarna door `duplo/cli.py` genegeerd), worden de imports gecontroleerd en wordt daarna de YOLO-test uitgevoerd op `data/Disassembly1.mp4`.
 
 De eerste run downloadt automatisch het pretrained model `models/yolo26x.pt` als dat nog ontbreekt. De resultaten komen in `outputs/Disassembly1/yolo/`, met detections in `yolo_detections.csv`, voorbeeldframes als JPG-bestanden en een `yolo_debug.mp4` met de getekende bboxes en labels (uit te zetten met `save_yolo_video: false` in de config). Daarnaast schrijft de stap `yolo_summary.json` met de rekentijd per frame, zodat YOLO in `compare_models.py` als baseline meekan.
 
@@ -85,7 +85,7 @@ Een verse clone werkt zonder absolute paden of handmatige venv-setup.
 
 `device: "auto"` in `configs/baseline.yaml` kiest een NVIDIA-GPU als CUDA beschikbaar is en valt anders terug op CPU. Zo kan dezelfde clone op een laptop zonder GPU draaien; de zwaarste modellen (VITRA, SAM3) blijven wel praktisch GPU-werk. Met `--upgrade` forceer je een volledige herinstallatie. Draai `scripts/run_unit_tests.sh` (Linux) of `scripts\run_unit_tests.bat` (Windows) voor de automatische tests zonder model of GPU.
 
-Heeft de pc een NVIDIA-GPU en is `nvidia-smi` beschikbaar, dan installeert `run_common` automatisch de CUDA-build van torch (via `src/duplo/cuda_torch_setup.py`, ~2 GB). De wheelindex volgt de CUDA-versie die de NVIDIA-driver ondersteunt. Overslaan of een andere index kiezen kan met `DUPLO_SKIP_CUDA_TORCH=1` respectievelijk `DUPLO_TORCH_INDEX_URL`, bijvoorbeeld:
+Heeft de pc een NVIDIA-GPU en is `nvidia-smi` beschikbaar, dan installeert `run_common` eerst automatisch de CUDA-build van torch (via `src/duplo/cuda_torch_setup.py`, ~2 GB) en daarna de overige requirements. De wheelindex volgt de CUDA-versie die de NVIDIA-driver ondersteunt. Overslaan of een andere index kiezen kan met `DUPLO_SKIP_CUDA_TORCH=1` respectievelijk `DUPLO_TORCH_INDEX_URL`, bijvoorbeeld:
 
 ```bash
 DUPLO_TORCH_INDEX_URL=https://download.pytorch.org/whl/cu128 ./scripts/run_yolo_test.sh

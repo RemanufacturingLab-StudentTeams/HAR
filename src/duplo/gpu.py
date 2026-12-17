@@ -6,6 +6,7 @@ import sys
 from .cuda_torch_setup import (
     DEFAULT_CUDA_INDEX,
     driver_cuda_version,
+    install_cuda_torch,
     nvidia_gpu_present,
     select_index_url,
 )
@@ -48,6 +49,7 @@ def ensure_cuda_torch(auto_install: bool = False) -> None:
         raise SystemExit(
             "GPU gevraagd, maar CUDA-torch is niet beschikbaar. "
             "Installeer handmatig met: "
+            "pip uninstall -y torch torchvision && "
             f'pip install -U torch torchvision --index-url {CUDA_TORCH_INDEX} '
             "of zet 'auto_install_torch: true' in de config voor automatische "
             "installatie (download ~2 GB, kan enkele minuten duren)."
@@ -66,11 +68,7 @@ def ensure_cuda_torch(auto_install: bool = False) -> None:
         )
     print("CUDA-torch niet gevonden; CUDA-build van torch wordt geinstalleerd "
           "(kan enkele minuten duren)...")
-    result = subprocess.run([
-        sys.executable, "-m", "pip", "install", "-U", "torch", "torchvision",
-        "--index-url", index_url,
-    ])
-    if result.returncode != 0 or not cuda_available():
+    if not install_cuda_torch(index_url, replace=True) or not cuda_available():
         raise SystemExit(
             "GPU gevraagd, maar CUDA is niet beschikbaar "
             "(installatie mislukt of de NVIDIA-driver ondersteunt deze "

@@ -1,9 +1,11 @@
 """Zorg voor een CUDA-build van torch wanneer er een NVIDIA-GPU aanwezig is.
 
-Wordt aangeroepen door scripts/run_common.bat en scripts/run_common.sh na het
-installeren van requirements.txt. Op machines zonder NVIDIA-GPU doet dit
-script niets. De torch-check en de pip-installatie draaien in subprocessen,
-zodat een al geladen CPU-build het vervangen van de DLL's niet blokkeert.
+Wordt aangeroepen door scripts/run_common.bat en scripts/run_common.sh voordat
+requirements.txt wordt geinstalleerd. Zo komt er direct een CUDA-build in de
+venv en installeert de requirements-stap geen CPU-variant meer. Op machines
+zonder NVIDIA-GPU doet dit script niets. De torch-check en de pip-installatie
+draaien in subprocessen, zodat een al geladen CPU-build het vervangen van de
+DLL's niet blokkeert.
 
 Omgevingsvariabelen:
     DUPLO_SKIP_CUDA_TORCH=1     sla de automatische installatie over
@@ -103,9 +105,24 @@ def _version_tuple(text: str) -> tuple[int, int] | None:
     return int(match.group(1)), int(match.group(2))
 
 
-def install_cuda_torch(index_url: str) -> bool:
-    """Installeer torch/torchvision van de PyTorch-index; stream pip-output."""
+def install_cuda_torch(index_url: str, replace: bool = False) -> bool:
+    """Installeer torch/torchvision van de PyTorch-index; stream pip-output.
+
+    Met `replace=True` wordt een bestaande (CPU-)build eerst verwijderd. Dat
+    is nodig omdat pip een geinstalleerde `2.14.1` niet altijd vervangt door
+    `2.14.1+cu130`, ook al is de CUDA-wheel inhoudelijk een andere build.
+    """
     try:
+        if replace:
+            print("  Bestaande torch/torchvision verwijderen...")
+            if subprocess.call([
+                sys.executable, "-m", "pip", "uninstall", "-y",
+                "torch", "torchvision",
+            ]) != 0:
+                print(
+                    "ERROR: verwijderen van de bestaande torch-build is "
+                    "mislukt.", file=sys.stderr)
+                return False
         return subprocess.call([
             sys.executable, "-m", "pip", "install", "-U", "torch",
             "torchvision", "--disable-pip-version-check",
@@ -158,7 +175,7 @@ def main() -> int:
     print(f"NVIDIA-GPU gevonden ({state}); CUDA-build van torch installeren...")
     print(f"  pip index: {index_url}")
     print("  Dit kan enkele minuten duren (~2 GB).")
-    if not install_cuda_torch(index_url):
+    if not install_cuda_torch(index_url, replace=info is not None):
         print("ERROR: installeren van CUDA-torch is mislukt.", file=sys.stderr)
         return 1
 

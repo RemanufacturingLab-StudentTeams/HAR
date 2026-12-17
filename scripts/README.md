@@ -8,10 +8,10 @@ smaken:
 
 De scripts bepalen zelf de projectmap, dus je kunt ze vanuit elke map starten.
 `run_common.bat` en `run_common.sh` regelen de gedeelde virtuele omgeving
-(`.venv`), de pip fast-check op de hash van `requirements.txt`, de automatische
-CUDA-build van torch bij een NVIDIA-GPU en de importcontrole. Gebruik
-`--upgrade` om de hash-check over te slaan en de packages opnieuw te laten
-controleren.
+(`.venv`), de automatische CUDA-build van torch bij een NVIDIA-GPU (vóór de
+overige requirements), de pip fast-check op de hash van `requirements.txt` en
+de importcontrole. Gebruik `--upgrade` om de hash-check over te slaan en de
+packages opnieuw te laten controleren.
 
 ## Linux/macOS
 

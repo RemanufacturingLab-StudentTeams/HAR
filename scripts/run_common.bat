@@ -80,6 +80,23 @@ if not exist "%PYTHON%" (
     echo [1/3] Bestaande virtuele omgeving gebruiken.
 )
 
+if "%CREATED_VENV%"=="1" (
+    "%PYTHON%" -m pip install --quiet --prefer-binary --disable-pip-version-check --upgrade pip
+)
+
+rem --- NVIDIA-GPU: CUDA-build van torch installeren voordat de overige
+rem requirements worden geinstalleerd, zodat er geen CPU-variant in de venv
+rem belandt. ---
+nvidia-smi -L >nul 2>&1
+if not errorlevel 1 (
+    echo [CUDA] NVIDIA-GPU gevonden; CUDA-torch controleren...
+    "%PYTHON%" "src\duplo\cuda_torch_setup.py"
+    if errorlevel 1 (
+        echo Waarschuwing: CUDA-torch kon niet worden geinstalleerd.
+        echo Er wordt zo nodig een standaard torch-build gebruikt; gebruik eventueel --device cpu.
+    )
+)
+
 rem --- pip fast-check: sla install over als requirements ongewijzigd zijn ---
 rem De hash wordt met de venv-Python berekend (geen certutil nodig), zodat
 rem dit ook werkt op systemen waar certutil ontbreekt of lokaal is vertaald.
@@ -106,9 +123,6 @@ if "%SKIP_INSTALL%"=="1" (
         echo Installeer Git via https://git-scm.com/download/win en probeer opnieuw.
         exit /b 1
     )
-    if "%CREATED_VENV%"=="1" (
-        "%PYTHON%" -m pip install --quiet --prefer-binary --disable-pip-version-check --upgrade pip
-    )
     "%PYTHON%" -m pip install --prefer-binary --disable-pip-version-check -r requirements.txt
     if errorlevel 1 (
         echo ERROR: Een of meer packages konden niet worden geinstalleerd.
@@ -117,17 +131,6 @@ if "%SKIP_INSTALL%"=="1" (
         exit /b 1
     )
     "%PYTHON%" -c "import hashlib,pathlib; print(hashlib.sha256(pathlib.Path('requirements.txt').read_bytes()).hexdigest())" > "%HASH_FILE%" 2>nul
-)
-
-rem --- NVIDIA-GPU: automatisch de CUDA-build van torch installeren ---
-nvidia-smi -L >nul 2>&1
-if not errorlevel 1 (
-    echo [CUDA] NVIDIA-GPU gevonden; CUDA-torch controleren...
-    "%PYTHON%" "src\duplo\cuda_torch_setup.py"
-    if errorlevel 1 (
-        echo Waarschuwing: CUDA-torch kon niet worden geinstalleerd.
-        echo De bestaande torch-build blijft behouden; gebruik eventueel --device cpu.
-    )
 )
 
 echo [3/3] Imports verifieren...

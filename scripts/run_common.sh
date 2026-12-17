@@ -93,6 +93,21 @@ else
     echo "[1/3] Bestaande virtuele omgeving gebruiken."
 fi
 
+if [ "$CREATED_VENV" -eq 1 ]; then
+    "$PYTHON" -m pip install --quiet --prefer-binary --disable-pip-version-check --upgrade pip
+fi
+
+# --- NVIDIA-GPU: CUDA-build van torch installeren voordat de overige
+# requirements worden geinstalleerd, zodat er geen CPU-variant in de venv
+# belandt. ---
+if command -v nvidia-smi >/dev/null 2>&1 && nvidia-smi -L >/dev/null 2>&1; then
+    echo "[CUDA] NVIDIA-GPU gevonden; CUDA-torch controleren..."
+    if ! "$PYTHON" src/duplo/cuda_torch_setup.py; then
+        echo "Waarschuwing: CUDA-torch kon niet worden geinstalleerd." >&2
+        echo "Er wordt zo nodig een standaard torch-build gebruikt; gebruik eventueel --device cpu." >&2
+    fi
+fi
+
 # --- pip fast-check: sla install over als requirements ongewijzigd zijn ---
 SKIP_INSTALL=0
 CURRENT_HASH=""
@@ -114,9 +129,6 @@ else
         echo "Installeer Git via je pakketbeheerder en probeer opnieuw." >&2
         return 1 2>/dev/null || exit 1
     fi
-    if [ "$CREATED_VENV" -eq 1 ]; then
-        "$PYTHON" -m pip install --quiet --prefer-binary --disable-pip-version-check --upgrade pip
-    fi
     if ! "$PYTHON" -m pip install --prefer-binary --disable-pip-version-check -r requirements.txt; then
         echo "ERROR: Een of meer packages konden niet worden geinstalleerd." >&2
         echo "Controleer je internetverbinding en of Python 3.10+ geschikt is" >&2
@@ -124,15 +136,6 @@ else
         return 1 2>/dev/null || exit 1
     fi
     "$PYTHON" -c 'import hashlib,pathlib; print(hashlib.sha256(pathlib.Path("requirements.txt").read_bytes()).hexdigest())' > "$HASH_FILE"
-fi
-
-# --- NVIDIA-GPU: automatisch de CUDA-build van torch installeren ---
-if command -v nvidia-smi >/dev/null 2>&1 && nvidia-smi -L >/dev/null 2>&1; then
-    echo "[CUDA] NVIDIA-GPU gevonden; CUDA-torch controleren..."
-    if ! "$PYTHON" src/duplo/cuda_torch_setup.py; then
-        echo "Waarschuwing: CUDA-torch kon niet worden geinstalleerd." >&2
-        echo "De bestaande torch-build blijft behouden; gebruik eventueel --device cpu." >&2
-    fi
 fi
 
 echo "[3/3] Imports verifieren..."
